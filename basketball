@@ -1,0 +1,2086 @@
+local durian = game:GetService("Players")
+local appleStew = game:GetService("ReplicatedStorage")
+local potatoSalad = game:GetService("RunService")
+local lemonSalad = game:GetService("Lighting")
+local porkStew = game:GetService("SoundService")
+local caramelShake = game:GetService("Debris")
+local turon = durian.LocalPlayer
+
+local sushi = Vector3.new
+local adobo, cookie, couscous, quinoa, bulgogi, rosemary, banhmi, cake = math.rad, math.sin, math.cos, math.abs, math.max, math.min, math.pi, math.sqrt
+local kimchi = sushi(0, 1, 0)
+local cornSalad = sushi(0, 0, 0)
+local fondue, walnut = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
+
+local function strudel(ramen) return math.clamp(ramen, 0, 1) end
+local function bagel(burger, lasagna, ravioli) return strudel((burger - lasagna) / ravioli) end
+local function nigiri(lasagna, hummus, ramen) return lasagna + (hummus - lasagna) * ramen end
+local function caramelWrap(ramen) return ramen end
+local function parmesan(ramen) return ramen * ramen * (3 - 2 * ramen) end
+local function cheeseBowl(ramen) return ramen * ramen end
+local function crouton(ramen) return 1 - (1 - ramen) ^ 4 end
+local function wafer(ramen) local takoyaki = ramen - 1 return 1 + 2.7 * takoyaki * takoyaki * takoyaki + 1.7 * takoyaki * takoyaki end
+local function tomatoWrap() return sushi(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) end
+local function guacamole(pretzel, garlicCake) if pretzel.Magnitude > 0.0001 then return pretzel.Unit end return garlicCake end
+
+local function mushroom(peanutShake, vindaloo)
+    local ramen = guacamole(peanutShake - vindaloo * peanutShake:Dot(vindaloo), guacamole(vindaloo:Cross(sushi(0, 0, 1)), sushi(1, 0, 0)))
+    return CFrame.fromMatrix(cornSalad, ramen, vindaloo)
+end
+
+local coconutSalad = {
+    ramen = 0, nacho = 0, taco = 0.97, bisque = 0, alfredo = 0, churro = 0, gnocchi = 0, borscht = 0,
+    pancake = 0, steak = 0, sisig = 0, waffle = 0, toast = 0, chowder = 0, teriyaki = 1,
+    pita = 0.16, bacon = -0.95, ribs = -0.06, naan = 0.16, sausage = -0.95, meatball = -0.06,
+    wonton = 0, parfait = 0, cinnamon = 0, kofta = 0, porkShake = 0, chickenShake = 0, avocado = 0, olive = 0,
+    mochi = 0, pineapple = 0.2, jambalaya = -0.92, paella = 0, jackfruit = 0.2, enchilada = -0.92, gumbo = 0,
+    tempura = 0, gyoza = 0, honeyPie = 0, masala = 0,
+    cashew = 0, papaya = 0, hotdog = 0, ginger = 0, beefPie = 0, menudo = 0.2, turmeric = -0.55, afritada = -0.65, dimsum = 0, nutmeg = 0,
+    katsu = 0.15, pierogi = 0, muesli = 0.4, taho = 0, sugar = 0,
+}
+
+local bananaStew = {
+    { 0.03, { "pancake", "steak", "sisig", "avocado", "olive" } },
+    { 0.055, { "waffle", "toast", "chowder" } },
+    { 0.04, { "pita", "bacon", "ribs", "naan", "sausage", "meatball", "wonton", "parfait" } },
+    { 0.075, { "cinnamon", "kofta", "porkShake", "chickenShake" } },
+}
+
+local strawberryShake = {
+    snap = crouton,
+    smash = function(falafel) return falafel * falafel * falafel end,
+    pop = wafer,
+    ease = parmesan,
+    lin = caramelWrap,
+}
+
+local function garlicShake(sorbet)
+    local muffin, pomelo = {}, coconutSalad
+    for crepe, pakora in ipairs(sorbet) do
+        local lugaw = {}
+        for risotto, cucumber in pairs(pomelo) do lugaw[risotto] = cucumber end
+        for risotto, cucumber in pairs(pakora[2]) do
+            assert(coconutSalad[risotto], "unknown channel " .. risotto)
+            lugaw[risotto] = cucumber
+        end
+        assert(crepe == 1 or pakora[1] > muffin[crepe - 1].burger, "keys out of order at " .. pakora[1])
+        muffin[crepe] = { burger = pakora[1], pretzel = lugaw, fajita = pakora[3] or "flow", cheeseSoup = {} }
+        pomelo = lugaw
+    end
+    for crepe = 2, #muffin - 1 do
+        local lasagna, chicken, hummus = muffin[crepe - 1], muffin[crepe], muffin[crepe + 1]
+        if chicken.fajita == "flow" and hummus.fajita == "flow" then
+            local honeyCake, lemonCake = chicken.burger - lasagna.burger, hummus.burger - chicken.burger
+            for risotto, cucumber in pairs(chicken.pretzel) do
+                local garlicRoll, ubeRoll = (cucumber - lasagna.pretzel[risotto]) / honeyCake, (hummus.pretzel[risotto] - cucumber) / lemonCake
+                if garlicRoll * ubeRoll > 0 then
+                    local lemonShake, pepperShake = 2 * lemonCake + honeyCake, lemonCake + 2 * honeyCake
+                    chicken.cheeseSoup[risotto] = (lemonShake + pepperShake) / (lemonShake / garlicRoll + pepperShake / ubeRoll)
+                end
+            end
+        end
+    end
+    return muffin
+end
+
+local function leek(muffin, burger)
+    local edamame = {}
+    local thyme, vanilla = 1, #muffin
+    if burger <= muffin[thyme].burger then vanilla = thyme
+    elseif burger >= muffin[vanilla].burger then thyme = vanilla
+    else
+        while vanilla - thyme > 1 do
+            local cheese = math.floor((thyme + vanilla) / 2)
+            if muffin[cheese].burger <= burger then thyme = cheese else vanilla = cheese end
+        end
+    end
+    local lasagna, hummus = muffin[thyme], muffin[vanilla]
+    if thyme == vanilla then
+        for risotto, cucumber in pairs(lasagna.pretzel) do edamame[risotto] = cucumber end
+        return edamame
+    end
+    local taco = hummus.burger - lasagna.burger
+    local falafel = (burger - lasagna.burger) / taco
+    if hummus.fajita == "flow" then
+        local applePie, cheesePie = falafel * falafel, falafel * falafel * falafel
+        local beefWrap, garlicWrap, porkWrap, ubeWrap = 2 * cheesePie - 3 * applePie + 1, cheesePie - 2 * applePie + falafel, -2 * cheesePie + 3 * applePie, cheesePie - applePie
+        for risotto, chickenPie in pairs(lasagna.pretzel) do
+            edamame[risotto] = beefWrap * chickenPie + garlicWrap * taco * (lasagna.cheeseSoup[risotto] or 0) + porkWrap * hummus.pretzel[risotto] + ubeWrap * taco * (hummus.cheeseSoup[risotto] or 0)
+        end
+    else
+        local brisket = strawberryShake[hummus.fajita](falafel)
+        for risotto, chickenPie in pairs(lasagna.pretzel) do edamame[risotto] = chickenPie + (hummus.pretzel[risotto] - chickenPie) * brisket end
+    end
+    return edamame
+end
+
+local function beefTart(muffin, burger)
+    local chickenTart = leek(muffin, burger)
+    for sinigang, appleBowl in ipairs(bananaStew) do
+        local cornWrap = leek(muffin, burger - appleBowl[1])
+        for sinigang, risotto in ipairs(appleBowl[2]) do chickenTart[risotto] = cornWrap[risotto] end
+    end
+    return chickenTart
+end
+
+local chickenStew = {
+    pancake = { 6, 0.6 }, steak = { 6, 0.6 }, sisig = { 6, 0.65 }, waffle = { 5.5, 0.65 }, toast = { 5.5, 0.65 }, chowder = { 5, 0.6 },
+    pita = { 8.5, 0.7 }, bacon = { 8.5, 0.7 }, ribs = { 8.5, 0.7 }, naan = { 8.5, 0.7 }, sausage = { 8.5, 0.7 }, meatball = { 8.5, 0.7 },
+    cinnamon = { 9, 0.5 }, kofta = { 9, 0.5 },
+}
+
+local function bananaShake(burrito, chicken, gelato)
+    for risotto, chickenRoll in pairs(chickenStew) do
+        local biryani = burrito.mangoShake[risotto]
+        if not biryani then
+            biryani = { spaghetti = chicken[risotto], pretzel = 0 }
+            burrito.mangoShake[risotto] = biryani
+        end
+        if gelato > 0 then
+            local croissant = 2 * banhmi * chickenRoll[1]
+            local carrot = math.ceil(gelato * 180)
+            local taco = gelato / carrot
+            for sinigang = 1, carrot do
+                biryani.pretzel = biryani.pretzel + (croissant * croissant * (chicken[risotto] - biryani.spaghetti) - 2 * chickenRoll[2] * croissant * biryani.pretzel) * taco
+                biryani.spaghetti = biryani.spaghetti + biryani.pretzel * taco
+            end
+        end
+        chicken[risotto] = biryani.spaghetti
+    end
+end
+
+local honeySalad = adobo(30)
+local beefStew = { { 0, -30 }, { 0.3, -36 }, { 0.65, -4 }, { 0.88, 15 }, { 1, 0 } }
+
+local function lemonBun(bibingka, falafel)
+    for crepe = 2, #bibingka do
+        local lasagna, hummus = bibingka[crepe - 1], bibingka[crepe]
+        if falafel <= hummus[1] then return nigiri(lasagna[2], hummus[2], (falafel - lasagna[1]) / (hummus[1] - lasagna[1])) end
+    end
+    return bibingka[#bibingka][2]
+end
+
+local function sago(carrot, burger)
+    local cherry = carrot[1]
+    for crepe = 2, #carrot do
+        local biryani = carrot[crepe]
+        if burger >= biryani.stew then
+            cherry = biryani
+        else
+            local pepperCake = strudel(biryani.biscuit / 0.45)
+            if burger > biryani.cannoli then
+                local falafel = (burger - biryani.cannoli) / (biryani.stew - biryani.cannoli)
+                local honeyTart = biryani.biscuit > 0.8
+                local brisket = parmesan(honeyTart and falafel ^ 1.3 or falafel)
+                return {
+                    ramen = nigiri(cherry.ramen, biryani.ramen, brisket), nacho = nigiri(cherry.nacho, biryani.nacho, brisket), churro = nigiri(cherry.churro, biryani.churro, brisket),
+                    beefSalad = cookie(banhmi * (honeyTart and falafel ^ 0.75 or falafel)) * biryani.biscuit,
+                    gnocchi = adobo(lemonBun(beefStew, falafel)) * pepperCake, okra = honeySalad * pepperCake * (1 - parmesan(strudel(falafel / 0.3))),
+                    taiyaki = cookie(banhmi * falafel), biscuit = biryani.biscuit,
+                }
+            end
+            local okra = honeySalad * pepperCake * parmesan(bagel(burger, biryani.cannoli - 0.11, 0.11))
+            return { ramen = cherry.ramen, nacho = cherry.nacho, churro = cherry.churro, beefSalad = 0, gnocchi = -okra, okra = okra, taiyaki = 0, biscuit = 0 }
+        end
+    end
+    return { ramen = cherry.ramen, nacho = cherry.nacho, churro = cherry.churro, beefSalad = 0, gnocchi = 0, okra = 0, taiyaki = 0, biscuit = 0 }
+end
+
+local pepperSalad = {
+    { "LowerTorso", "HumanoidRootPart", "Root" }, { "UpperTorso", "LowerTorso", "Waist" }, { "Head", "UpperTorso", "Neck" },
+    { "RightUpperArm", "UpperTorso", "RightShoulder" }, { "RightLowerArm", "RightUpperArm", "RightElbow" },
+    { "RightHand", "RightLowerArm", "RightWrist" }, { "LeftUpperArm", "UpperTorso", "LeftShoulder" },
+    { "LeftLowerArm", "LeftUpperArm", "LeftElbow" }, { "LeftHand", "LeftLowerArm", "LeftWrist" },
+    { "RightUpperLeg", "LowerTorso", "RightHip" }, { "RightLowerLeg", "RightUpperLeg", "RightKnee" },
+    { "RightFoot", "RightLowerLeg", "RightAnkle" }, { "LeftUpperLeg", "LowerTorso", "LeftHip" },
+    { "LeftLowerLeg", "LeftUpperLeg", "LeftKnee" }, { "LeftFoot", "LeftLowerLeg", "LeftAnkle" },
+}
+local tomatoSalad = {
+    { "Torso", "HumanoidRootPart" }, { "Head", "Torso" }, { "Right Arm", "Torso" }, { "Left Arm", "Torso" },
+    { "Right Leg", "Torso" }, { "Left Leg", "Torso" },
+}
+
+local function ubeChips(enoki, jelly, risotto)
+    local spaghetti, yakitori = jelly.Size, enoki.Size
+    if risotto == "Torso" then return sushi(0, 0, 0), sushi(0, 0, 0) end
+    if risotto == "Head" then return sushi(0, spaghetti.Y / 2, 0), sushi(0, -yakitori.Y / 2, 0) end
+    if risotto == "Right Arm" then return sushi(spaghetti.X / 2, spaghetti.Y / 4, 0), sushi(-yakitori.X / 2, yakitori.Y / 4, 0) end
+    if risotto == "Left Arm" then return sushi(-spaghetti.X / 2, spaghetti.Y / 4, 0), sushi(yakitori.X / 2, yakitori.Y / 4, 0) end
+    local paratha = risotto == "Right Leg" and 1 or -1
+    return sushi(paratha * yakitori.X / 2, -spaghetti.Y / 2, 0), sushi(0, yakitori.Y / 2, 0)
+end
+
+local function bananaChips(baklava)
+    local samosa = Instance.new("Model")
+    local function marmalade(risotto, coleslaw)
+        local spaghetti = Instance.new("Part")
+        spaghetti.Name, spaghetti.Size, spaghetti.Color = risotto, coleslaw, baklava
+        spaghetti.Material = Enum.Material.SmoothPlastic
+        spaghetti.Parent = samosa
+    end
+    marmalade("HumanoidRootPart", sushi(2, 2, 1))
+    marmalade("Torso", sushi(2, 2, 1))
+    marmalade("Head", sushi(1.2, 1.2, 1.2))
+    for sinigang, risotto in ipairs({ "Left Arm", "Right Arm", "Left Leg", "Right Leg" }) do marmalade(risotto, sushi(1, 2, 1)) end
+    return samosa
+end
+
+local function beefBowl(ciabatta)
+    local milk = ciabatta and ciabatta:FindFirstChildOfClass("Humanoid")
+    if not milk or milk.Health <= 0 then return false end
+    for sinigang, marzipan in ipairs(ciabatta:FindFirstChild("UpperTorso") and pepperSalad or tomatoSalad) do
+        if not ciabatta:FindFirstChild(marzipan[1]) then return false end
+    end
+    return ciabatta:FindFirstChild("HumanoidRootPart") ~= nil
+end
+
+local function porkRoll(tomato)
+    local caramelChips = tomato.Archivable
+    tomato.Archivable = true
+    local coconutBun = tomato:Clone()
+    tomato.Archivable = caramelChips
+    return coconutBun
+end
+
+local function tikka(tomato, donut)
+    local samosa = porkRoll(tomato)
+    if not samosa then return nil end
+    local crumble = samosa:FindFirstChild("UpperTorso") ~= nil
+    local inasal = crumble and pepperSalad or tomatoSalad
+    local peanut = samosa:FindFirstChild("HumanoidRootPart")
+    if not peanut then samosa:Destroy() return nil end
+
+    local chili, nugget = { HumanoidRootPart = peanut }, { [peanut] = true }
+    for sinigang, marzipan in ipairs(inasal) do
+        local marmalade = samosa:FindFirstChild(marzipan[1])
+        if not marmalade then samosa:Destroy() return nil end
+        chili[marzipan[1]], nugget[marmalade] = marmalade, true
+    end
+
+    local salsa = {}
+    for sinigang, bao in ipairs(inasal) do
+        local enoki, jelly = chili[bao[1]], chili[bao[2]]
+        local tofu, mozzarella
+        if crumble then
+            local cauliflower = jelly:FindFirstChild(bao[3] .. "RigAttachment")
+            local asparagus = enoki:FindFirstChild(bao[3] .. "RigAttachment")
+            if not (cauliflower and asparagus) then samosa:Destroy() return nil end
+            tofu, mozzarella = cauliflower.Position, asparagus.Position
+        else
+            tofu, mozzarella = ubeChips(enoki, jelly, bao[1])
+        end
+        salsa[bao[1]] = { jelly = bao[2], strawberryPie = CFrame.new(tofu), mechado = CFrame.new(mozzarella), tofu = tofu, mozzarella = mozzarella }
+    end
+
+    local garlicSalad, vanillaCake = {}, {}
+    for sinigang, pakora in ipairs(samosa:GetDescendants()) do
+        if pakora:IsA("BasePart") and not nugget[pakora] then
+            local basil, cheddar
+            if pakora:FindFirstAncestorWhichIsA("Accoutrement") then
+                for sinigang, tinola in ipairs(pakora:GetChildren()) do
+                    if not basil and tinola:IsA("Attachment") and not string.find(tinola.Name, "RigAttachment") then
+                        for bananaRoll in pairs(nugget) do
+                            local beefSoup = bananaRoll:FindFirstChild(tinola.Name)
+                            if beefSoup and beefSoup:IsA("Attachment") then
+                                basil, cheddar = bananaRoll, beefSoup.CFrame * tinola.CFrame:Inverse()
+                                break
+                            end
+                        end
+                    end
+                end
+                if not basil then
+                    local macaron = pakora:FindFirstChildWhichIsA("JointInstance")
+                    if macaron and macaron.Part0 == pakora and macaron.Part1 and nugget[macaron.Part1] then
+                        basil, cheddar = macaron.Part1, macaron.C1 * macaron.C0:Inverse()
+                    elseif macaron and macaron.Part1 == pakora and macaron.Part0 and nugget[macaron.Part0] then
+                        basil, cheddar = macaron.Part0, macaron.C0 * macaron.C1:Inverse()
+                    else
+                        local garlicTart = chili.Head.CFrame:ToObjectSpace(pakora.CFrame)
+                        if garlicTart.Position.Magnitude < 6 then basil, cheddar = chili.Head, garlicTart end
+                    end
+                end
+            end
+            if basil then garlicSalad[#garlicSalad + 1] = { basil, pakora, cheddar }
+            else vanillaCake[#vanillaCake + 1] = pakora end
+        end
+    end
+    for sinigang, pakora in ipairs(vanillaCake) do pakora:Destroy() end
+
+    local ubeStew = { "JointInstance", "WeldConstraint", "Constraint", "LuaSourceContainer", "Sound",
+        "BillboardGui", "ForceField", "Highlight", "Tool", "Humanoid", "BodyMover" }
+    for sinigang, pakora in ipairs(samosa:GetDescendants()) do
+        for sinigang, garlicBun in ipairs(ubeStew) do
+            if pakora:IsA(garlicBun) then pakora:Destroy() break end
+        end
+    end
+
+    local milk = Instance.new("Humanoid")
+    milk.RigType = crumble and Enum.HumanoidRigType.R15 or Enum.HumanoidRigType.R6
+    milk.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+    milk.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+    milk.RequiresNeck = false
+    milk.BreakJointsOnDeath = false
+    pcall(function() milk.EvaluateStateMachine = false end)
+    milk.Parent = samosa
+
+    local pumpkin = {}
+    for sinigang, pakora in ipairs(samosa:GetDescendants()) do
+        if pakora:IsA("BasePart") then
+            pakora.Anchored = pakora == peanut
+            pakora.CanCollide, pakora.CanTouch, pakora.CanQuery = false, false, false
+            pakora.Massless = true
+            pakora.LocalTransparencyModifier = 0
+            if pakora ~= peanut then pumpkin[#pumpkin + 1] = { pakora, pakora.Transparency } end
+        elseif pakora:IsA("Decal") then
+            pumpkin[#pumpkin + 1] = { pakora, pakora.Transparency }
+        end
+    end
+    peanut.Transparency = 1
+
+    for risotto, bao in pairs(salsa) do
+        local parsley = Instance.new("Motor6D")
+        parsley.C0, parsley.C1 = bao.strawberryPie, bao.mechado
+        parsley.Part0, parsley.Part1 = chili[bao.jelly], chili[risotto]
+        parsley.Parent = chili[bao.jelly]
+        bao.parsley = parsley
+    end
+    for sinigang, croissant in ipairs(garlicSalad) do
+        local macaron = Instance.new("Weld")
+        macaron.C0 = croissant[3]
+        macaron.Part0, macaron.Part1 = croissant[1], croissant[2]
+        macaron.Parent = croissant[2]
+    end
+
+    local burrito = {
+        samosa = samosa, peanut = peanut, chili = chili, salsa = salsa, inasal = inasal, crumble = crumble,
+        pumpkin = pumpkin, arepa = {}, apricot = {}, mangoShake = {}, grapefruit = -1, fishball = 0, noodle = 0,
+        plum = chili.Head:FindFirstChildOfClass("FaceControls"),
+    }
+    local function lechon(almond, onigiri, kale)
+        local ravioli = { mangoPie = salsa[almond].mozzarella, cheese = salsa[onigiri].tofu, lemonBowl = salsa[onigiri].mozzarella,
+            kale = salsa[kale].tofu, coconutRoll = salsa[kale].mozzarella, almond = almond, onigiri = onigiri, pomelo = kale }
+        ravioli.lasagna = quinoa(ravioli.cheese.Y - ravioli.mangoPie.Y)
+        ravioli.hummus = quinoa(ravioli.kale.Y - ravioli.lemonBowl.Y)
+        ravioli.mangoSoup = sushi(ravioli.cheese.X - ravioli.mangoPie.X, 0, ravioli.cheese.Z - ravioli.mangoPie.Z)
+        return ravioli
+    end
+    if crumble then
+        burrito.lemonPie = lechon("RightUpperArm", "RightLowerArm", "RightHand")
+        burrito.lemonStew = lechon("LeftUpperArm", "LeftLowerArm", "LeftHand")
+        burrito.bananaSoup = lechon("RightUpperLeg", "RightLowerLeg", "RightFoot")
+        burrito.vanillaWrap = lechon("LeftUpperLeg", "LeftLowerLeg", "LeftFoot")
+        burrito.nilaga = burrito.lemonPie.lasagna + burrito.lemonPie.hummus
+        burrito.cassava = burrito.bananaSoup.lasagna + burrito.bananaSoup.hummus
+        burrito.corndog = -salsa.RightUpperLeg.tofu.Y
+        burrito.flour = salsa.RightFoot.mozzarella.Y + chili.RightFoot.Size.Y / 2
+        burrito.lentil = chili.RightFoot.Size.Z / 2
+        burrito.cornSoup = salsa.UpperTorso.tofu.Y - salsa.UpperTorso.mozzarella.Y + salsa.RightUpperArm.tofu.Y
+    else
+        burrito.nilaga = chili["Right Arm"].Size.Y * 0.75
+        burrito.cassava = chili["Right Leg"].Size.Y
+        burrito.corndog = chili.Torso.Size.Y / 2
+        burrito.flour = 0
+        burrito.lentil = chili["Right Leg"].Size.Z / 2
+        burrito.cornSoup = chili.Torso.Size.Y / 4
+    end
+    burrito.mangoSalad = burrito.flour + burrito.cassava * 0.97 + burrito.corndog
+
+    samosa.Name = "StreetKingClone"
+    samosa.Parent = donut
+    return burrito
+end
+
+local function potatoTart(burrito, grapefruit)
+    if quinoa(burrito.grapefruit - grapefruit) < 0.005 then return end
+    burrito.grapefruit = grapefruit
+    for sinigang, nacho in ipairs(burrito.pumpkin) do nacho[1].Transparency = nacho[2] + (1 - nacho[2]) * grapefruit end
+end
+
+local function coconutShake(ravioli, peanut, mango, pastry, mangoRoll, strawberryCake)
+    local goulash, peanutRoll = mangoRoll, mango
+    for sinigang = 1, 2 do
+        local seitan = peanut + goulash * ravioli.mangoSoup
+        local onion = mango - seitan
+        local lemon = guacamole(onion, -kimchi)
+        local grape = math.clamp(onion.Magnitude, quinoa(ravioli.lasagna - ravioli.hummus) + 0.03, (ravioli.lasagna + ravioli.hummus) * 0.999)
+        local coconutPie = (ravioli.lasagna * ravioli.lasagna - ravioli.hummus * ravioli.hummus + grape * grape) / (2 * grape)
+        local edamame = cake(bulgogi(ravioli.lasagna * ravioli.lasagna - coconutPie * coconutPie, 0))
+        local eclair = guacamole(pastry - lemon * pastry:Dot(lemon), mangoRoll.RightVector)
+        local cheese = seitan + lemon * coconutPie + eclair * edamame
+        local coconutWrap = strawberryCake and lemon:Cross(eclair) or eclair:Cross(lemon)
+        goulash = mushroom(coconutWrap, guacamole(seitan - cheese, kimchi))
+        peanutRoll = seitan + lemon * grape
+    end
+    local almond = goulash + (peanut - goulash * ravioli.mangoPie)
+    local cheese = almond * ravioli.cheese
+    local tomatoSoup = mushroom(goulash.RightVector, guacamole(cheese - peanutRoll, kimchi))
+    local onigiri = tomatoSoup + (cheese - tomatoSoup * ravioli.lemonBowl)
+    return almond, onigiri, tomatoSoup
+end
+
+local function caramelBun(paratha, ravioli)
+    local edamame = ravioli.X * paratha
+    local spaghetti = sushi(0.35 * paratha, 0, 1) * (ravioli.Y < 0 and ravioli.Y * ravioli.Y or 0)
+    spaghetti = spaghetti + sushi(0.6 * paratha, 0, -1) * (ravioli.Y > 0 and ravioli.Y * ravioli.Y or 0)
+    spaghetti = spaghetti + sushi(0.5 * paratha, -1, 0) * (ravioli.Z < 0 and ravioli.Z * ravioli.Z or 0)
+    spaghetti = spaghetti + sushi(paratha, 0.2, 0) * (ravioli.Z > 0 and ravioli.Z * ravioli.Z or 0)
+    return spaghetti + sushi(0, -1, edamame > 0 and 0.2 or -0.2) * (edamame * edamame)
+end
+
+local function clove(burrito, risotto, raclette, honeySoup, brioche, granola, ubeCake, banana)
+    local paratha = risotto == "roti" and 1 or -1
+    if not burrito.crumble then return { ubeSoup = raclette + brioche * honeySoup, croissant = banana } end
+    local coleslaw = burrito.chili[risotto == "roti" and "RightHand" or "LeftHand"].Size
+    local tabbouleh = guacamole(granola - brioche * granola:Dot(brioche), guacamole(kimchi:Cross(brioche), sushi(1, 0, 0)))
+    local lasagna = adobo(ubeCake)
+    tabbouleh = guacamole(tabbouleh * couscous(lasagna) - brioche * cookie(lasagna), -brioche)
+    if coleslaw.X > coleslaw.Y * 2 then
+        local vindaloo = guacamole(brioche - tabbouleh * 0.45, brioche)
+        return { ubeSoup = raclette + brioche * (honeySoup + coleslaw.Y * 0.9), pepperSoup = mushroom(granola:Cross(kimchi), vindaloo), croissant = banana }
+    end
+    local peanutChips = rosemary(coleslaw.X, coleslaw.Z) * 0.35
+    return {
+        ubeSoup = raclette + brioche * (honeySoup + peanutChips) - tabbouleh * (coleslaw.Y * 0.45),
+        pepperSoup = mushroom(brioche * paratha, -tabbouleh), croissant = banana,
+    }
+end
+
+local function strawberryTart(burrito, chicken, idli)
+    local chili, salsa = burrito.chili, burrito.salsa
+    local churro = idli.tocino * CFrame.Angles(0, adobo(chicken.churro), 0)
+    local vinegar = churro * CFrame.Angles(adobo(-chicken.gnocchi), 0, adobo(chicken.borscht))
+    local orange = idli.dumpling(chicken.ramen, 0, chicken.nacho)
+    local salt = burrito.yam + burrito.flour + burrito.cassava * chicken.taco + burrito.corndog + chicken.bisque - chicken.alfredo + burrito.fishball
+    local saffron = sushi(orange.X, salt, orange.Z)
+    local bananaBowl = 1 - strudel(chicken.mochi * 2)
+
+    local cumin, tomatoRoll, moussaka, cheeseShake = {}, {}, 0, cornSalad
+    for paratha, risotto in pairs({ [1] = "roti", [-1] = "okonomiyaki" }) do
+        local schnitzel = risotto == "roti" and idli.turnip or idli.radish
+        local caramelBowl = risotto == "roti" and idli.radish or idli.turnip
+        local champorado = idli.tocino * CFrame.Angles(0, adobo(schnitzel.churro), 0)
+        local scone = idli.dumpling(schnitzel.ramen, 0, schnitzel.nacho)
+
+        local bananaTart = sushi(scone.X, burrito.yam + burrito.flour + schnitzel.beefSalad + cookie(schnitzel.okra) * burrito.lentil, scone.Z)
+            + champorado.LookVector * (cookie(schnitzel.okra) * burrito.flour)
+        local honeyWrap = burrito.crumble and (risotto == "roti" and "RightUpperLeg" or "LeftUpperLeg")
+            or (risotto == "roti" and "Right Leg" or "Left Leg")
+        local fudge = salsa[honeyWrap].tofu
+        local strawberryWrap = saffron + vinegar * (sushi(paratha * (risotto == "roti" and chicken.pineapple or chicken.jackfruit),
+            risotto == "roti" and chicken.jambalaya or chicken.enchilada, risotto == "roti" and chicken.paella or chicken.gumbo) * burrito.cassava + sushi(paratha * 0.5, -burrito.corndog, 0))
+        cumin[risotto] = bananaTart:Lerp(strawberryWrap, strudel(chicken.mochi))
+        tomatoRoll[risotto] = champorado * CFrame.Angles(schnitzel.gnocchi, 0, adobo(paratha * (risotto == "roti" and chicken.honeyPie or chicken.masala)))
+
+        if schnitzel.taiyaki == 0 and caramelBowl.taiyaki > 0 then
+            local mangoSoup = (bananaTart - saffron):Dot(churro.RightVector)
+            cheeseShake = churro.RightVector * (mangoSoup * 0.16 * caramelBowl.taiyaki * bananaBowl)
+        end
+        if chicken.mochi < 0.5 then
+            local mami = saffron + vinegar * fudge - cumin[risotto]
+            local hazelnut = sushi(mami.X, 0, mami.Z).Magnitude
+            local ketchup = burrito.cassava * 0.995
+            if mami.Magnitude > ketchup then
+                moussaka = bulgogi(moussaka, mami.Y - cake(bulgogi(ketchup * ketchup - hazelnut * hazelnut, 0.04)))
+            end
+        end
+    end
+    saffron = saffron + cheeseShake - sushi(0, rosemary(moussaka, 1.1) * bananaBowl, 0)
+
+    local arepa = burrito.arepa
+    local toffee = vinegar + saffron
+    local quesadilla
+    local beefRoll = CFrame.Angles(adobo(-chicken.pancake), adobo(chicken.steak), adobo(chicken.sisig))
+    arepa.HumanoidRootPart = churro + saffron
+    if burrito.crumble then
+        arepa.LowerTorso = toffee
+        local tomatoShake = salsa.UpperTorso
+        quesadilla = toffee * tomatoShake.strawberryPie * beefRoll * tomatoShake.mechado:Inverse()
+        arepa.UpperTorso = quesadilla
+    else
+        quesadilla = toffee * beefRoll
+        arepa.Torso = quesadilla
+    end
+
+    local lollipop = salsa.Head
+    local porkBun = quesadilla * lollipop.tofu + quesadilla.UpVector * quinoa(lollipop.mozzarella.Y)
+    local ubeShake, vanillaBowl = 0, 0
+    if idli.teriyaki then
+        local fig = quesadilla.Rotation:Inverse() * (idli.teriyaki - porkBun)
+
+        local banana = chicken.teriyaki * strudel(1.6 - quinoa(math.atan2(-fig.X, -fig.Z)) / adobo(100))
+        ubeShake = math.clamp(math.atan2(-fig.X, -fig.Z), adobo(-70), adobo(70)) * banana
+        vanillaBowl = math.clamp(math.atan2(fig.Y, cake(fig.X * fig.X + fig.Z * fig.Z)), adobo(-40), adobo(45)) * banana
+    end
+    arepa.Head = quesadilla * lollipop.strawberryPie * CFrame.Angles(0, ubeShake + adobo(chicken.toast), 0)
+        * CFrame.Angles(vanillaBowl - adobo(chicken.waffle), 0, adobo(chicken.chowder)) * lollipop.mechado:Inverse()
+
+    local strawberryRoll, caramelRoll
+    if idli.dorayaki then strawberryRoll, caramelRoll = idli.dorayaki(quesadilla, arepa.Head) end
+
+    for paratha, risotto in pairs({ [1] = "roti", [-1] = "okonomiyaki" }) do
+        local mayo = risotto == "roti" and "Right" or "Left"
+        local peanutTart = salsa[burrito.crumble and mayo .. "UpperArm" or mayo .. " Arm"]
+        local shallot = quesadilla * peanutTart.tofu + quesadilla.UpVector * ((risotto == "roti" and chicken.avocado or chicken.olive) * 0.22)
+        local cheddar = sushi(paratha * (risotto == "roti" and chicken.pita or chicken.naan), risotto == "roti" and chicken.bacon or chicken.sausage, risotto == "roti" and chicken.ribs or chicken.meatball)
+        if risotto == "roti" and chicken.beefPie > 0 then
+            local lasagna = adobo(chicken.ginger)
+            cheddar = cheddar:Lerp(sushi(0.3, -cookie(lasagna), -couscous(lasagna)), strudel(chicken.beefPie))
+        end
+        local mango = shallot + quesadilla.Rotation * cheddar * burrito.nilaga
+        local tortilla = risotto == "roti" and idli.mangoTart or idli.strawberryBowl
+        if tortilla and tortilla[2] > 0 then mango = mango:Lerp(tortilla[1], strudel(tortilla[2])) end
+        local brioche
+        if risotto == "roti" then brioche = strawberryRoll else brioche = caramelRoll end
+        if brioche and brioche.croissant > 0 then mango = mango:Lerp(brioche.ubeSoup, strudel(brioche.croissant)) end
+
+        local grape = guacamole(mango - shallot, -kimchi)
+        shallot = shallot + grape * 0.14 + sushi(0, bulgogi(grape.Y, 0) * 0.18, 0)
+        local dolma, beefCake
+        if burrito.crumble then
+            local ravioli = risotto == "roti" and burrito.lemonPie or burrito.lemonStew
+            local honeyBowl = guacamole(quesadilla.Rotation:Inverse() * (mango - shallot), -kimchi)
+            local potatoChips = CFrame.fromAxisAngle(honeyBowl, adobo(-paratha * (risotto == "roti" and chicken.wonton or chicken.parfait)))
+            local pastry = quesadilla.Rotation * (potatoChips * caramelBun(paratha, honeyBowl))
+            local almond, onigiri, goulash = coconutShake(ravioli, shallot, mango, pastry, quesadilla.Rotation, false)
+            arepa[ravioli.almond], arepa[ravioli.onigiri] = almond, onigiri
+            local mangoSauce = onigiri * ravioli.kale
+            local sotanghon = goulash * CFrame.Angles(0, adobo(-paratha * (risotto == "roti" and chicken.porkShake or chicken.chickenShake)), 0)
+                * CFrame.Angles(adobo(10 + (risotto == "roti" and chicken.cinnamon or chicken.kofta)), 0, 0)
+            if brioche and brioche.pepperSoup and brioche.croissant > 0 then sotanghon = sotanghon:Lerp(brioche.pepperSoup, strudel(brioche.croissant)) end
+            arepa[ravioli.pomelo] = sotanghon + (mangoSauce - sotanghon * ravioli.coconutRoll)
+            dolma, beefCake = ravioli.pomelo, -goulash.UpVector
+        else
+            dolma = mayo .. " Arm"
+            local goulash = mushroom(quesadilla.RightVector, guacamole(shallot - mango, kimchi))
+            arepa[dolma] = goulash + (shallot - goulash * peanutTart.mozzarella)
+            beefCake = -goulash.UpVector
+        end
+        local trifle = arepa[dolma]
+        local raclette = burrito.crumble and trifle.Position or trifle * sushi(0, -chili[dolma].Size.Y / 2, 0)
+        burrito.apricot[risotto] = { raclette = raclette, honeyStew = beefCake, porkBowl = trifle.RightVector * -paratha }
+
+        local fudge = salsa[burrito.crumble and mayo .. "UpperLeg" or mayo .. " Leg"]
+        local tomatoCake = toffee * fudge.tofu
+        local bananaWrap = 0.2 + (risotto == "roti" and chicken.tempura or chicken.gyoza)
+        local schnitzel = risotto == "roti" and idli.turnip or idli.radish
+        local champorado = idli.tocino * CFrame.Angles(0, adobo(schnitzel.churro), 0)
+        local potatoWrap = champorado:Lerp(vinegar, strudel(chicken.mochi))
+        local strawberryCake = potatoWrap * sushi(paratha * bananaWrap, 0, -1)
+        if burrito.crumble then
+            local ravioli = risotto == "roti" and burrito.bananaSoup or burrito.vanillaWrap
+            local almond, onigiri, goulash = coconutShake(ravioli, tomatoCake, cumin[risotto], strawberryCake, vinegar, true)
+            arepa[ravioli.almond], arepa[ravioli.onigiri] = almond, onigiri
+            local gulaman = tomatoRoll[risotto]
+            if chicken.mochi > 0 then gulaman = gulaman:Lerp(goulash * CFrame.Angles(adobo(-32), 0, 0), strudel(chicken.mochi)) end
+            arepa[ravioli.pomelo] = gulaman + (onigiri * ravioli.kale - gulaman * ravioli.coconutRoll)
+        else
+            local goulash = mushroom(vinegar.RightVector, guacamole(tomatoCake - cumin[risotto], kimchi))
+            arepa[mayo .. " Leg"] = goulash + (tomatoCake - goulash * fudge.mozzarella)
+        end
+    end
+
+    burrito.peanut.CFrame = arepa.HumanoidRootPart
+    for enoki, bao in pairs(salsa) do
+        bao.parsley.C0 = arepa[bao.jelly]:Inverse() * arepa[enoki] * bao.mechado
+    end
+    burrito.curry = saffron
+    burrito.bananaSauce = quesadilla
+end
+
+local function pepperTart(burrito, chicken, idli, burger, gelato)
+    local granola = (idli.tocino * CFrame.Angles(0, adobo(chicken.churro), 0)).LookVector
+    if chicken.nutmeg > 0.01 then
+        local strawberrySoup = idli.dumpling(idli.turnip.ramen, 0, idli.turnip.nacho) - idli.dumpling(idli.radish.ramen, 0, idli.radish.nacho)
+        local taiyaki = math.clamp(strawberrySoup:Dot(granola) / (burrito.cassava * 1.2), -1, 1) * chicken.nutmeg
+        chicken.ribs, chicken.meatball = chicken.ribs + taiyaki * 0.55, chicken.meatball - taiyaki * 0.55
+        chicken.bacon, chicken.sausage = chicken.bacon + quinoa(taiyaki) * 0.13, chicken.sausage + quinoa(taiyaki) * 0.13
+        chicken.churro, chicken.steak, chicken.pancake = chicken.churro + taiyaki * 7, chicken.steak - taiyaki * 15, chicken.pancake + quinoa(taiyaki) * 3
+    end
+    local peanutPie = cookie(burger * 3.4)
+    chicken.pancake = chicken.pancake + peanutPie * 1.3
+    chicken.avocado, chicken.olive = chicken.avocado + peanutPie * 0.05, chicken.olive + peanutPie * 0.05
+
+    for sinigang, paratha in ipairs({ { "cheeseSauce", idli.turnip }, { "appleSauce", idli.radish } }) do
+        local buko = paratha[2]
+        if burrito[paratha[1]] and buko.taiyaki == 0 and chicken.mochi < 0.5 and chicken.bisque < 0.3 then
+            burrito.noodle = burrito.noodle - (0.35 + burrito[paratha[1]] * 1.3)
+        end
+        burrito[paratha[1]] = buko.taiyaki > 0 and buko.biscuit > 0.05 and buko.biscuit or nil
+    end
+    if gelato > 0 then
+        local croissant, carrot = 2 * banhmi * 3.4, math.ceil(gelato * 120)
+        local taco = gelato / carrot
+        for sinigang = 1, carrot do
+            burrito.noodle = burrito.noodle + (-croissant * croissant * burrito.fishball - croissant * burrito.noodle) * taco
+            burrito.fishball = math.clamp(burrito.fishball + burrito.noodle * taco, -0.24, 0.1)
+        end
+    end
+end
+
+local porkPie = 17.4
+local pancit = 16.6
+
+local function chickenBun(pizza)
+    local omelette, feta, broccoli, garlicPie, tamale = pizza.omelette, pizza.feta, pizza.broccoli, pizza.garlicPie, pizza.tamale
+    local function pie(honeyChips) return nigiri(13.2, omelette - 12.8, honeyChips) end
+
+    local satay = garlicShake({
+
+        { 0.00, { nutmeg = 0.45, pita = 0.78, bacon = -0.6, ribs = -0.12, wonton = 38, cinnamon = 30, chowder = -7, waffle = 5, pancake = -5, gnocchi = -3, taco = 0.95, muesli = 0.5 } },
+        { 0.35, {} },
+        { 1.25, { nacho = 5.5, chowder = -3, waffle = 9, steak = 4 }, "lin" },
+        { 2.15, { nacho = 11, chowder = -8, waffle = 2, steak = -3 }, "lin" },
+        { 2.30, { taco = 0.96, nutmeg = 0, gnocchi = 0 }, "ease" },
+
+        { 2.44, { pita = 0.86, bacon = 0.02, ribs = -0.46, wonton = 15, cinnamon = -30, naan = 0.36, sausage = -0.7, meatball = 0.06, parfait = 60,
+            pancake = -10, steak = 10, borscht = -4, ramen = 0.15, toast = -20, waffle = -10, chowder = 8, muesli = 0.85, katsu = 0.25 }, "pop" },
+        { 2.64, { toast = 0, waffle = 10, chowder = -5, muesli = 0.95 } },
+
+        { 2.84, { taco = 0.7, gnocchi = 18, pancake = 14, steak = -6, borscht = 0, ramen = 0, waffle = -18, chowder = 0, pita = 0.38, bacon = -0.66, ribs = -0.42,
+            wonton = 8, cinnamon = 0, naan = 0.52, sausage = -0.34, meatball = -0.62, parfait = 26, muesli = 0.35, katsu = 0.5, tempura = 0.3, gyoza = 0.3 }, "snap" },
+
+        { 3.14, { taco = 0.74, steak = -10, pancake = 12 } },
+        { 3.46, { taco = 0.69, ramen = 0.35, sisig = -7, steak = -14 } },
+
+        { 3.70, { taco = 0.62, ramen = -0.1, pancake = 23, steak = 2, sisig = 4, waffle = -26 } },
+        { 3.90, { taco = 0.7, ramen = -0.6, pancake = 13, steak = 18, sisig = 10, pita = 0.55, bacon = -0.38, ribs = -0.6, wonton = 28,
+            naan = 0.35, sausage = -0.7, meatball = -0.35, parfait = 0 }, "snap" },
+
+        { 4.08, { taco = 0.6, gnocchi = 24, ramen = -0.25, pancake = 18, steak = 8, sisig = 0, waffle = -30 } },
+        { 4.28, { taco = 0.72, gnocchi = 15, ramen = 0.45, pancake = 10, steak = -18, sisig = -9, naan = 0.55, sausage = -0.34, meatball = -0.6, parfait = 26,
+            pita = 0.4, bacon = -0.64, ribs = -0.25 }, "snap" },
+
+        { 4.50, { taco = 0.75, gnocchi = 7, pancake = -5, steak = -28, ramen = 0.25, pita = 0.36, bacon = -0.7, ribs = 0.42, wonton = 36, meatball = -0.35, waffle = -8 } },
+        { 4.72, { taco = 0.7, gnocchi = 16, pancake = 12, steak = 14, ramen = -0.35, sisig = 7, pita = 0.6, bacon = -0.4, ribs = -0.5,
+            naan = 0.42, sausage = -0.62, meatball = -0.3, waffle = -18 }, "snap" },
+
+        { 4.86, { churro = 75, taco = 0.63, gnocchi = 22, ramen = -0.2, pancake = 16, steak = 24, naan = 0.55, sausage = -0.5, meatball = -0.3, parfait = 35,
+            pita = 0.92, bacon = -0.16, ribs = 0.22, wonton = 20, toast = -48, teriyaki = 0.2 } },
+        { 5.02, { churro = 215, taco = 0.68, steak = 12, pita = 0.98, bacon = 0.04, ribs = 0.05, toast = 34 } },
+        { 5.20, { churro = 345, taco = 0.7, steak = -6, pita = 0.75, bacon = -0.2, ribs = -0.4, toast = 18, teriyaki = 0.9 } },
+        { 5.32, { churro = 360, taco = 0.65, gnocchi = 20, steak = -10, toast = 0, teriyaki = 1, ramen = -0.15, sisig = 5 } },
+        { 5.50, { taco = 0.64, ramen = 0.15, pancake = 22, steak = -4, sisig = -6, pita = 0.5, bacon = -0.5, ribs = -0.5, wonton = 15,
+            naan = 0.5, sausage = -0.4, meatball = -0.55, parfait = 20, waffle = -24 } },
+
+        { 5.86, { taco = 0.93, gnocchi = 3, ramen = 0.45, pancake = -8, steak = -14, sisig = -3, waffle = 16, chowder = 7, pita = 0.55, bacon = -0.3, ribs = -0.55,
+            naan = 0.35, sausage = -0.75, meatball = -0.2, parfait = 10, katsu = 0.95, muesli = 0, tempura = 0.12, gyoza = 0.12 }, "ease" },
+        { 6.02, { taco = 0.94, waffle = -10, chowder = 0 } },
+
+        { 6.17, { taco = 0.57, gnocchi = 22, borscht = -20, ramen = 1.55, pancake = 18, steak = -34, sisig = -10, waffle = -20, pita = 0.7, bacon = -0.62,
+            ribs = -0.3, wonton = 40, naan = 0.95, sausage = -0.15, meatball = -0.2 }, "snap" },
+        { 6.24, { ramen = 1.75, taco = 0.54 } },
+
+        { 6.44, { taco = 0.46, gnocchi = 32, borscht = 27, ramen = -1.7, nacho = 11.7, pancake = 18, steak = 42, sisig = 14, waffle = -26, toast = -18,
+            naan = 0.62, sausage = -0.42, meatball = 0.45, parfait = 35, pita = 0.6, bacon = -0.3, ribs = 0.72, wonton = 45, pierogi = 0.15 }, "snap" },
+        { 6.68, { taco = 0.58, borscht = 12, ramen = -3.0, nacho = 12.3, steak = 24, toast = -30, meatball = 0.2 } },
+
+        { 7.08, { taco = 0.98, gnocchi = -4, borscht = 0, pancake = -9, steak = -22, sisig = 0, toast = -34, waffle = 18, chowder = -10, pita = 0.5, bacon = -0.72,
+            ribs = -0.2, wonton = 25, naan = 0.36, sausage = -0.82, meatball = -0.1, parfait = 18, muesli = 0.9, katsu = 0.3, pierogi = 0, tempura = 0, gyoza = 0 }, "pop" },
+
+        { 7.22, { steak = -6, sisig = 10, avocado = 0.8, olive = -0.3, toast = -28, taco = 0.9, bacon = -0.55, ribs = -0.45 } },
+        { 7.35, { steak = -36, sisig = -10, avocado = -0.3, olive = 0.8, taco = 0.94 }, "snap" },
+        { 7.48, { steak = -6, sisig = 10, avocado = 0.8, olive = -0.3, taco = 0.9 }, "snap" },
+        { 7.61, { steak = -36, sisig = -10, avocado = -0.3, olive = 0.8, taco = 0.94 }, "snap" },
+        { 7.74, { steak = -12, sisig = 0, avocado = 0, olive = 0, toast = -20, chowder = -14, waffle = 24, taco = 0.92 }, "snap" },
+
+        { 7.94, { taco = 0.64, gnocchi = 22, pancake = 12, steak = 0, waffle = -18, toast = 0, chowder = 0, pita = 0.45, bacon = -0.7, ribs = -0.35, wonton = 10,
+            naan = 0.45, sausage = -0.55, meatball = -0.4, katsu = 0.85, muesli = 0.1 } },
+        { 8.12, { taco = 0.6, gnocchi = 38, pancake = 12, waffle = -36, ramen = -2.7, nacho = 13.2, nutmeg = 1, naan = 0.3, sausage = -0.55, meatball = 0.15,
+            parfait = 20, tempura = 0.05, gyoza = 0.05 }, "snap" },
+        { 8.45, { ramen = -2.2, nacho = pie(0.2), taco = 0.76, gnocchi = 34, pancake = 10, waffle = -32 } },
+        { 8.85, { ramen = -1.3, nacho = pie(0.53), taco = 0.78, gnocchi = 29 } },
+        { 9.20, { ramen = -0.6, nacho = pie(0.82), gnocchi = 27 } },
+        { 9.45, { ramen = -0.3, nacho = pie(1), gnocchi = 22, taco = 0.74, pierogi = 0.2 } },
+
+        { 9.68, { ramen = -0.15, nacho = omelette - 11.6, taco = 0.58, gnocchi = 18, pancake = 20, steak = 20, nutmeg = 0, menudo = 0.62, turmeric = -0.75, afritada = -0.25,
+            pita = 0.3, bacon = -0.75, ribs = -0.3, naan = 0.2, sausage = -0.75, meatball = -0.45, waffle = -30, parfait = 0 } },
+        { 9.92, { ramen = 0, nacho = omelette - 10.8, taco = 0.5, gnocchi = 10, pancake = 28, steak = 24, menudo = 0.55, turmeric = -1.0, afritada = 0.05, waffle = -36 }, "ease" },
+
+        { 10.14, { nacho = omelette - 9.6, taco = 0.99, bisque = 1.8, gnocchi = 8, pancake = -8, steak = 0, mochi = 1, menudo = 0.15, turmeric = 0.1, afritada = -0.85,
+            pineapple = 0.06, jambalaya = -0.42, paella = -0.52, jackfruit = 0.1, enchilada = -0.96, gumbo = 0.25, ginger = 15, waffle = -22, pierogi = 0.4 }, "snap" },
+
+        { 10.36, { beefPie = 1, ginger = 70, nacho = omelette - 8.4, bisque = feta * 0.62, steak = -20, naan = 0.55, sausage = 0.15, meatball = -0.8, parfait = 10,
+            pineapple = 0.16, jambalaya = -0.6, paella = -0.45, jackfruit = 0.14, enchilada = -0.68, gumbo = 0.62 } },
+        { 10.58, { ginger = 155, nacho = omelette - 7.0, bisque = feta * 0.9, gnocchi = -6, pancake = -14, steak = -32, sisig = -8, naan = 0.4, sausage = 0.2,
+            meatball = -0.92, jambalaya = -0.55, paella = -0.2, enchilada = -0.48, gumbo = 0.78, waffle = -14 } },
+        { 10.82, { ginger = 228, nacho = omelette - 5.6, bisque = feta + 0.35, gnocchi = -15, pancake = -22, steak = -25, jambalaya = -0.3, paella = 0.1,
+            enchilada = -0.34, gumbo = 0.8, pierogi = 0.6 } },
+
+        { 11.06, { ginger = 272, nacho = omelette - 4.4, bisque = feta + 1.0, gnocchi = -6, pancake = -10, steak = -8, sisig = 0, jambalaya = -0.36, paella = -0.5,
+            enchilada = -0.5, gumbo = 0.66, waffle = -6, pierogi = 0.85, katsu = 1 } },
+        { 11.30, { ginger = 250, bisque = feta + 1.1, nacho = omelette - 4.2, gnocchi = -10, pancake = -16, steak = -20 } },
+        { 11.56, { ginger = 220, nacho = omelette - 3.9, bisque = feta + 1.4, gnocchi = -21, pancake = -30, steak = -36, sisig = -8, jambalaya = -0.3, paella = 0.15,
+            enchilada = -0.34, gumbo = 0.86, naan = 0.85, sausage = 0.25, meatball = -0.45, waffle = -20 }, "ease" },
+
+        { 11.76, { ginger = 372, nacho = omelette - 2.1, bisque = feta + 0.3, gnocchi = 22, pancake = 34, steak = 22, sisig = 6, jambalaya = -0.3, paella = -0.74,
+            enchilada = -0.62, gumbo = 0.55, naan = 0.85, sausage = -0.1, meatball = 0.6, waffle = -4, cashew = 1, pierogi = 1 }, "smash" },
+        { 11.94, { bisque = feta - 0.65, nacho = omelette - 2.0, gnocchi = 10, beefPie = 0, pita = 0.1, bacon = 0.9, ribs = -0.4, steak = 6, pancake = 10 }, "snap" },
+
+        { 12.18, { nacho = omelette - tamale - 0.55, bisque = garlicPie, gnocchi = -26, pancake = -6, steak = 0, sisig = 0, papaya = 1, naan = 0.25, sausage = 0.95,
+            meatball = -0.15, pita = 0.25, bacon = 0.95, ribs = -0.15, wonton = 10, parfait = 10, pineapple = 0.1, jambalaya = -0.62, paella = -0.72, jackfruit = 0.14,
+            enchilada = -0.7, gumbo = -0.55, waffle = 8, pierogi = 0.5 }, "pop" },
+        { 12.48, { gnocchi = 18, jambalaya = -0.82, paella = 0.42, enchilada = -0.76, gumbo = 0.52, waffle = 14, pierogi = 0.7 } },
+        { 12.74, { gnocchi = -10, jambalaya = -0.55, paella = -0.42, enchilada = -0.85, gumbo = -0.1, waffle = 36, toast = 8, muesli = 0.4, pierogi = 0.2 } },
+
+        { 12.94, { ramen = -1.6, nacho = omelette - 4.6, bisque = feta * 0.45, cashew = 0, papaya = 0, gnocchi = 4, waffle = 20, pita = 0.85, bacon = 0.3, ribs = 0,
+            naan = 0.85, sausage = 0.3, meatball = 0, jambalaya = -0.62, paella = -0.4, enchilada = -0.7, gumbo = 0.3, wonton = 0, parfait = 0 } },
+
+        { 13.14, { ramen = -3.2, nacho = omelette - 6.5, bisque = 0, taco = 0.3, gnocchi = 24, pancake = 30, mochi = 0, waffle = 34, toast = 0, cashew = 1,
+            naan = 0.78, sausage = 0.15, meatball = 0.62, pita = 0.2, bacon = -0.95, ribs = -0.2, tempura = 0.2, gyoza = 0.45, pierogi = 0, katsu = 1, teriyaki = 0 }, "smash" },
+        { 13.32, { taco = 0.38, pancake = 25 }, "ease" },
+        { 13.52, { taco = 0.35, pancake = 27 }, "ease" },
+
+        { 13.70, { waffle = -28, teriyaki = 0.7 }, "snap" },
+        { 14.12, { taco = 0.98, gnocchi = -3, pancake = -9, waffle = -4, cashew = 0, churro = 450, pita = 0.24, bacon = -0.93, ribs = 0, naan = 0.24,
+            sausage = -0.93, meatball = 0, tempura = 0, gyoza = 0, muesli = 0.4, katsu = 0.5 }, "ease" },
+
+        { 14.34, { churro = 532, nutmeg = 0.55, teriyaki = 0, waffle = 6 } },
+        { 15.35, { ramen = -2.6, nacho = omelette - 10.4, chowder = -6, waffle = 2 }, "lin" },
+        { 15.52, { nutmeg = 0, taco = 0.95, borscht = -3, sisig = -4 }, "ease" },
+
+        { 15.74, { dimsum = 1, chowder = -30, waffle = 12, sisig = -10, steak = -6, taco = 0.9, borscht = -6, taho = 1, muesli = 0.75, katsu = 0 }, "pop" },
+        { 16.12, { chowder = -35, taco = 0.885 }, "ease" },
+        { 16.50, { chowder = -31, taco = 0.9 }, "ease" },
+        { 16.78, { dimsum = 0, chowder = 8, waffle = -12, sisig = 0, borscht = 4, pancake = -10, taho = 0, muesli = 0.9, pita = 0.32, bacon = -0.9, ribs = 0,
+            naan = 0.32, sausage = -0.9 }, "snap" },
+        { porkPie, {} },
+    })
+
+    local gouda = garlicShake({
+        { 0.00, { nacho = pancit, churro = 180, bisque = 18, mochi = 1, jambalaya = -0.66, paella = -0.28, enchilada = -0.8, gumbo = 0.3, pita = 0.8, bacon = 0.45,
+            naan = 0.8, sausage = 0.45, gnocchi = 8, taco = 0.8, katsu = 0.75, muesli = 0 } },
+        { 0.62, {} },
+
+        { 1.06, { bisque = 0, mochi = 0, taco = 0.32, gnocchi = 28, pancake = 26, waffle = 30, cashew = 1, pita = 0.25, bacon = -0.9, ribs = -0.4,
+            naan = 0.75, sausage = 0.05, meatball = 0.65, tempura = 0.45, gyoza = 0.25, teriyaki = 0 }, "smash" },
+        { 1.24, { taco = 0.41, pancake = 20 }, "ease" },
+        { 1.52, { taco = 0.38, pancake = 23 }, "ease" },
+        { 1.70, { waffle = -24, teriyaki = 1 }, "snap" },
+        { 2.02, { taco = 0.94, gnocchi = -2, pancake = -8, waffle = -6, cashew = 0, pita = 0.3, bacon = -0.9, ribs = 0, naan = 0.3, sausage = -0.9, meatball = 0,
+            tempura = 0, gyoza = 0 }, "ease" },
+        { 2.13, { chowder = 22, waffle = 2 } },
+        { 2.25, { chowder = -20, waffle = -8 } },
+        { 2.35, { chowder = 0, pita = 0.65, bacon = 0.2, ribs = -0.3, naan = 0.65, sausage = 0.2, meatball = -0.3, taco = 0.98, pancake = -14 } },
+
+        { 2.50, { taco = 0.4, gnocchi = 30, pancake = 30, waffle = -40, cashew = 1, papaya = 1, pita = 0.25, bacon = -0.75, ribs = -0.6, naan = 0.25,
+            sausage = -0.75, meatball = -0.6, tempura = 0.55, gyoza = 0.55, pierogi = 0.6, katsu = 1 }, "smash" },
+        { 2.68, { taco = 0.44 }, "ease" },
+        { 2.88, { taco = 0.66, gnocchi = 18, pancake = 14, waffle = -16, cashew = 0, papaya = 0, pita = 0.94, bacon = -0.3, ribs = -0.34, naan = 0.94,
+            sausage = -0.3, meatball = -0.34, wonton = -20, parfait = -20, tempura = 0.6, gyoza = 0.6, pierogi = 0, cinnamon = -25, kofta = -25 }, "pop" },
+
+        { 3.50, { ramen = 0.35, taco = 0.68 } },
+        { 3.95, { ramen = -0.65, taco = 0.62, borscht = -7, steak = -12, pita = 0.75, bacon = -0.55, ribs = -0.6 }, "snap" },
+        { 4.36, { ramen = 0.35, taco = 0.68, borscht = 6, steak = 10, pita = 0.94, bacon = -0.3, ribs = -0.34, naan = 0.75, sausage = -0.55, meatball = -0.6 } },
+        { 4.75, { ramen = -0.75, taco = 0.64, borscht = -8, steak = -14, pita = 0.75, bacon = -0.55, ribs = -0.6, naan = 0.94, sausage = -0.2, meatball = -0.2 } },
+        { 5.04, { ramen = -0.3, taco = 0.8, borscht = 0, steak = 0, gnocchi = 6, pancake = 4, pita = 0.9, bacon = 0.05, naan = 0.9, sausage = 0.05, toast = -16 } },
+        { 5.36, { ramen = -0.4, taco = 0.67, gnocchi = 17, pancake = 14, toast = 0, bacon = -0.3, sausage = -0.3 } },
+        { 5.64, { ramen = 0.4, taco = 0.66 } },
+
+        { 6.00, { ramen = 0.3, taco = 0.9, gnocchi = 3, pancake = -5, pita = 0.75, bacon = 0.1, ribs = -0.45, naan = 0.75, sausage = 0.1, meatball = -0.45,
+            tempura = 0.3, gyoza = 0.3, pierogi = 0.2 }, "ease" },
+
+        { 6.27, { ramen = 2.0, taco = 0.55, gnocchi = 18, borscht = 20, steak = 20, pancake = 12, pita = 0.5, bacon = -0.5, ribs = -0.8, naan = 1,
+            sausage = -0.15, meatball = -0.1, masala = 10, tempura = 0.2, gyoza = 0.5, sugar = 0.3 }, "snap" },
+
+        { 6.43, { ramen = 2.45, taco = 0.64, gnocchi = -4, borscht = -21, steak = 44, sisig = -12, churro = 160, masala = 68, honeyPie = 24, pita = 0.65,
+            bacon = 0.6, ribs = 0.1, naan = 1, sausage = 0.2, meatball = 0.45, waffle = 8, toast = 20, wonton = 0, parfait = 0, cinnamon = 0, kofta = 0, pierogi = 0.7,
+            sugar = 1, katsu = 0 }, "snap" },
+        { 6.60, { ramen = 2.6, nacho = pancit + 0.8, taco = 0.62, gnocchi = -20, borscht = -6, steak = -12, sisig = 9, churro = 148, pita = 0.45, bacon = 0.9,
+            ribs = 0.3, naan = 0.8, sausage = 0.7, meatball = 0.3, mochi = 0.65, pineapple = 0.35, jambalaya = -0.5, paella = -0.75, jackfruit = 0.3, enchilada = -0.75,
+            gumbo = -0.3, honeyPie = 0, masala = 30 } },
+        { 6.86, { ramen = 2.75, nacho = pancit + 2.5, taco = 0.02, gnocchi = -34, pancake = 10, borscht = 0, steak = 0, sisig = 0, churro = 140, mochi = 1,
+            pineapple = 0.3, jambalaya = -0.14, paella = -0.92, jackfruit = 0.45, enchilada = -0.2, gumbo = -0.8, masala = 0, cashew = 1, papaya = 1, pita = 0.45,
+            bacon = -0.7, ribs = 0.62, naan = 0.45, sausage = -0.7, meatball = 0.62, waffle = -30, tempura = 0.5, gyoza = 0.35 }, "smash" },
+        { 7.00, { taco = 0.11, gnocchi = -24, waffle = 26, jambalaya = -0.02, enchilada = -0.06 }, "pop" },
+        { 7.16, { taco = 0.03, gnocchi = -31, waffle = -16, toast = 0, jambalaya = -0.14, enchilada = -0.2 }, "ease" },
+
+        { 7.36, { toast = -26, waffle = -6, chowder = -8 } },
+        { 7.52, { toast = 26 } },
+        { 7.66, { toast = -20 } },
+        { 7.82, { toast = 0, waffle = 22, chowder = 0, pierogi = 0.1, sugar = 0, katsu = 1 }, "ease" },
+
+        { 8.00, { gnocchi = -84, taco = 0.1, cashew = 0, papaya = 0, jambalaya = 0.42, paella = -0.78, enchilada = 0.48, gumbo = -0.72, pita = 0.35, bacon = 0.85,
+            ribs = 0.35, naan = 0.35, sausage = 0.85, meatball = 0.35, waffle = 32, tempura = 0.1, gyoza = 0.1 }, "ease" },
+        { 8.19, { gnocchi = -22, bisque = 1.8, taco = 0.7, churro = 166, jambalaya = -0.45, paella = -0.65, enchilada = -0.55, gumbo = -0.55, pita = 0.8,
+            bacon = 0.45, ribs = -0.2, naan = 0.8, sausage = 0.45, meatball = -0.2, waffle = 4 }, "snap" },
+        { 8.37, { gnocchi = 26, pancake = 18, bisque = 0, taco = 0.5, churro = 180, mochi = 0, waffle = -24, pita = 0.7, bacon = -0.45, ribs = -0.55,
+            naan = 0.7, sausage = -0.45, meatball = -0.55, tempura = 0.5, gyoza = 0.5, pierogi = 0.6 }, "smash" },
+        { 8.55, { taco = 0.58, waffle = -32 }, "ease" },
+
+        { 8.66, { taco = 0.44, gnocchi = 40, pita = 0.35, bacon = -0.4, ribs = 0.85, naan = 0.35, sausage = -0.4, meatball = 0.85 }, "snap" },
+        { 8.69, { ramen = -0.2, nacho = omelette - 5.4 }, "lin" },
+
+        { 8.86, { taco = 0.5, gnocchi = -10, pancake = 10, borscht = 12, papaya = 1, naan = 0.7, sausage = -0.8, meatball = 0.1, pita = 0.9, bacon = 0.25,
+            ribs = -0.1, waffle = -20 }, "snap" },
+        { 9.22, { taco = 0.56, borscht = 4, gnocchi = 4 }, "ease" },
+        { 9.46, { taco = 0.7, gnocchi = 12, pancake = 10, borscht = 0, papaya = 0, pita = 0.94, bacon = -0.22, ribs = -0.3, naan = 0.94, sausage = -0.22,
+            meatball = -0.3 }, "pop" },
+        { 9.95, { ramen = 0, nacho = omelette - 4.6 } },
+        { 10.20, { taco = 0.48, gnocchi = 22, pancake = 18, pita = 0.35, bacon = -0.65, ribs = 0.6, naan = 0.35, sausage = -0.65, meatball = 0.6, waffle = -30 }, "ease" },
+        { 10.60, { nacho = omelette - 3.5, taco = 0.99, bisque = broccoli - 0.8, gnocchi = -4, pancake = -8, mochi = 1, waffle = -18, pineapple = 0.14, jambalaya = -0.7,
+            paella = -0.3, jackfruit = 0.14, enchilada = -0.78, gumbo = 0.45, pita = 0.3, bacon = 0.95, ribs = -0.2, naan = 0.3, sausage = 0.95, meatball = -0.2,
+            tempura = 0.1, gyoza = 0.1, pierogi = 0.9 }, "snap" },
+        { 11.06, { nacho = omelette - 2.9, bisque = broccoli + 0.35, hotdog = 1, gnocchi = 8, pancake = 6 } },
+        { 11.56, { bisque = broccoli + 0.45, gnocchi = -2, pancake = -6, waffle = -6 } },
+
+        { 11.80, { nacho = omelette - 2.7, bisque = broccoli - 1.7, gnocchi = -58, pancake = -20, hotdog = 0, pita = 0.95, bacon = 0.35, ribs = -0.25,
+            naan = 0.95, sausage = 0.35, meatball = -0.25, jambalaya = -0.3, paella = -0.78, enchilada = -0.5, gumbo = -0.5, waffle = 34, sugar = 1, pierogi = 0.8 }, "snap" },
+        { 12.04, { ramen = 0.4, nacho = omelette - 2.2, bisque = 0, taco = 0, gnocchi = -92, pancake = 0, alfredo = 0.3, waffle = -10, teriyaki = 0, pita = 0.96,
+            bacon = 0.2, ribs = 0.1, naan = 0.96, sausage = 0.2, meatball = 0.1, pineapple = 0.35, jambalaya = -0.62, paella = -0.7, jackfruit = 0.45, enchilada = -0.75,
+            gumbo = -0.5 }, "smash" },
+        { 12.19, { alfredo = -0.25, waffle = 30, jambalaya = -0.55, paella = -0.75, gumbo = -0.6, bacon = 0.55, sausage = 0.55 }, "snap" },
+        { 12.38, { alfredo = 0.4, waffle = -28, pineapple = 0.45, jambalaya = -0.9, paella = -0.08, jackfruit = 0.5, enchilada = -0.88, gumbo = -0.06, bacon = 0.3,
+            sausage = 0.25, ribs = 0.15, meatball = 0.15 }, "smash" },
+        { 12.64, { waffle = -18, toast = 30, chowder = 12, pierogi = 0.6, taho = 1, sugar = 0 }, "ease" },
+        { 13.40, { alfredo = 0.45 } },
+        { 14.20, { alfredo = 1.2 }, "ease" },
+        { porkPie, {} },
+    })
+    return satay, gouda
+end
+
+local function cheeseBun(pizza, satay, gouda)
+    local omelette = pizza.omelette
+    local function seitan(pandesal, ramen, nacho, paratha, lentil)
+        return { { ramen = ramen, nacho = nacho, stew = 0, biscuit = 0, churro = leek(pandesal, 0).churro - paratha * lentil } }
+    end
+
+    local function schnitzel(sorbet, pandesal, paratha, cannoli, stew, ramen, nacho, biscuit, lentil)
+        assert(cannoli >= sorbet[#sorbet].stew - 0.001, "footsteps overlap at " .. cannoli)
+        sorbet[#sorbet + 1] = { cannoli = cannoli, stew = stew, ramen = ramen, nacho = nacho, biscuit = biscuit, churro = leek(pandesal, stew).churro - paratha * (lentil or 8) }
+    end
+
+    local lychee, guava = seitan(satay, 0.55, 0, 1, 8), seitan(satay, -0.55, 0, -1, 8)
+    local function bratwurst(cannoli, stew, ramen, nacho, biscuit, lentil) schnitzel(lychee, satay, 1, cannoli, stew, ramen, nacho, biscuit, lentil) end
+    local function laksa(cannoli, stew, ramen, nacho, biscuit, lentil) schnitzel(guava, satay, -1, cannoli, stew, ramen, nacho, biscuit, lentil) end
+    for crepe = 1, 6 do
+        local stew = 0.35 + crepe * 0.3
+        local nacho = crepe == 6 and 11.6 or leek(satay, stew).nacho + 0.85
+        if crepe % 2 == 1 then bratwurst(stew - 0.28, stew, 0.6, nacho, 0.45, 12) else laksa(stew - 0.28, stew, -0.6, nacho, 0.45, 12) end
+    end
+    bratwurst(2.20, 2.36, 1.0, 10.45, 0.3, 28)
+    laksa(2.68, 2.82, -1.0, 11.9, 0.35, 15)
+    bratwurst(2.72, 2.86, 1.1, 10.4, 0.2, 30)
+    laksa(3.56, 3.70, -1.35, 11.8, 0.25, 20)
+    laksa(3.90, 4.04, -0.85, 12.2, 0.3, 8)
+    bratwurst(3.92, 4.06, 1.05, 9.95, 0.3, 35)
+    bratwurst(4.16, 4.30, 1.35, 10.6, 0.3, 25)
+    bratwurst(4.58, 4.72, 0.25, 11.15, 0.3, 0)
+    laksa(4.72, 4.98, 0.75, 9.75, 0.55, 0)
+    bratwurst(4.74, 4.98, 0.25, 11.15, 0.02, 0)
+    laksa(5.02, 5.26, -1.15, 11.35, 0.5, 15)
+    bratwurst(5.04, 5.24, 0.25, 11.15, 0.02, 0)
+    bratwurst(5.38, 5.52, 1.3, 11.0, 0.3, 20)
+    laksa(5.74, 5.86, -0.6, 11.85, 0.2, 10)
+    bratwurst(5.78, 5.90, 0.75, 10.65, 0.2, 25)
+    bratwurst(6.04, 6.19, 2.75, 11.6, 0.45, 25)
+    laksa(6.26, 6.44, -3.5, 12.7, 0.6, 30)
+    bratwurst(6.44, 6.64, -1.9, 11.7, 0.45, 5)
+    laksa(6.88, 7.05, -3.75, 12.5, 0.2, 14)
+    bratwurst(6.90, 7.08, -2.3, 12.1, 0.2, 14)
+    bratwurst(7.80, 7.96, -2.4, 11.6, 0.35, 10)
+    local stew, oregano, lemonRoll = 8.10, true, true
+    while stew <= 9.36 do
+        local chicken = leek(satay, stew)
+        local cannoli = stew - (lemonRoll and 0.2 or 0.29)
+        if oregano then laksa(cannoli, stew, chicken.ramen - 0.4, chicken.nacho + 0.85, 1.15, 4) else bratwurst(cannoli, stew, chicken.ramen + 0.4, chicken.nacho + 0.85, 1.15, 4) end
+        stew, oregano, lemonRoll = stew + 0.21, not oregano, false
+    end
+    bratwurst(9.42, 9.64, 0.75, omelette - 11.0, 0.5, 12)
+    laksa(9.64, 9.86, -0.75, omelette - 10.3, 0.4, 12)
+    bratwurst(12.80, 13.06, -2.5, omelette - 5.7, 0, 8)
+    laksa(12.80, 13.06, -3.95, omelette - 7.5, 0, 25)
+    bratwurst(13.94, 14.14, -3.7, omelette - 6.6, 0.35, 8)
+    laksa(14.16, 14.34, -2.6, omelette - 6.7, 0.35, 8)
+    bratwurst(14.38, 14.66, -3.35, omelette - 8.2, 0.4, 10)
+    laksa(14.68, 14.96, -2.0, omelette - 9.4, 0.4, 10)
+    bratwurst(14.98, 15.24, -3.25, omelette - 10.5, 0.35, 10)
+    laksa(15.26, 15.48, -1.95, omelette - 10.65, 0.3, 22)
+
+    local paprika, pepper = seitan(gouda, -0.75, pancit - 0.7, 1, 20), seitan(gouda, 0.8, pancit + 0.8, -1, 20)
+    local function cream(cannoli, appleSalad, ramen, nacho, biscuit, lentil) schnitzel(paprika, gouda, 1, cannoli, appleSalad, ramen, nacho, biscuit, lentil or 22) end
+    local function polenta(cannoli, appleSalad, ramen, nacho, biscuit, lentil) schnitzel(pepper, gouda, -1, cannoli, appleSalad, ramen, nacho, biscuit, lentil or 22) end
+    cream(1.96, 2.10, -0.9, pancit - 0.1, 0.25)
+    polenta(2.00, 2.14, 0.9, pancit + 0.1, 0.25)
+    cream(2.32, 2.46, -1.3, pancit - 0.15, 0.3, 30)
+    polenta(2.36, 2.48, 1.3, pancit + 0.1, 0.3, 30)
+
+    polenta(3.34, 3.46, 1.6, pancit, 0.22)      cream(3.48, 3.60, -0.9, pancit, 0.22)
+    cream(3.72, 3.86, -1.95, pancit, 0.22)    polenta(3.88, 4.00, 0.55, pancit, 0.22)
+    polenta(4.14, 4.28, 1.6, pancit, 0.22)      cream(4.30, 4.42, -0.9, pancit, 0.22)
+    cream(4.56, 4.70, -2.0, pancit, 0.22)     polenta(4.72, 4.84, 0.45, pancit, 0.22)
+    polenta(5.00, 5.14, 0.85, pancit + 0.2, 0.2) cream(5.16, 5.28, -1.6, pancit, 0.2)
+    polenta(5.46, 5.60, 1.65, pancit, 0.22)     cream(5.62, 5.74, -0.85, pancit, 0.22)
+    polenta(6.10, 6.27, 3.7, pancit - 0.2, 0.5)
+    cream(6.30, 6.45, 3.2, pancit + 1.1, 0.35, -20)
+    polenta(6.46, 6.60, 2.1, pancit + 1.4, 0.3)
+    cream(7.95, 8.15, 1.7, pancit + 2.4, 0, 30)
+    polenta(7.95, 8.15, 3.6, pancit + 2.6, 0, 30)
+    cream(8.66, 8.69, -1.15, omelette - 5.8, 0, 30)
+    polenta(8.66, 8.69, 0.75, omelette - 4.8, 0, 30)
+    cream(9.62, 9.80, -1.0, omelette - 4.7, 0.25)
+    polenta(9.74, 9.92, 1.0, omelette - 4.5, 0.25)
+    return lychee, guava, paprika, pepper
+end
+
+local function peanutStew()
+    local muffin = {}
+    local function focaccia(burger, fajita, trifle, tempeh, nacho, takoyaki, cornPie, tomatoPie, sashimi)
+        muffin[#muffin + 1] = { burger = burger, fajita = fajita, trifle = trifle, tempeh = tempeh, nacho = nacho, takoyaki = takoyaki, cornPie = cornPie, tomatoPie = tomatoPie, sashimi = sashimi }
+    end
+    focaccia(0.00, "hip", "roti")
+    focaccia(2.34, "finger", "roti")
+    focaccia(2.72, "drib", "roti", 1.0, 0.65, 0.15, 1.1, 1.0, sushi(0.25, 1, 0))
+    focaccia(3.07, "drib", "roti", 1.05, 0.65, 0.05, 1.15, 0.95, sushi(0.3, 1, 0))
+    focaccia(3.42, "drib", "roti", 1.25, 0.55, -0.05, -0.05, 1.5, sushi(0.85, 0.55, 0))
+    focaccia(3.86, "drib", "okonomiyaki", -1.2, 0.6, -0.05, 0.0, 0.05, sushi(-0.75, 0.6, 0.3))
+    focaccia(4.28, "drib", "roti", 1.15, -0.25, 0.0, -0.15, -1.2, sushi(0.35, 0.55, -0.75))
+    focaccia(4.72, "carry", "okonomiyaki", -1.2, 0.15, 0.25, nil, nil, sushi(-0.85, 0.35, 0))
+    focaccia(5.26, "drib", "okonomiyaki", -1.2, 0.5, -0.05, 0.0, 1.4, sushi(-0.85, 0.55, 0))
+    focaccia(5.62, "drib", "roti", 0.95, 0.8, 0.85, 1.05, 1.35, sushi(0.15, 1, -0.2))
+    focaccia(6.08, "drib", "roti", 1.5, 0.7, -0.15, -0.3, 1.35, sushi(0.9, 0.45, 0))
+    focaccia(6.40, "drib", "okonomiyaki", -1.45, 0.35, -0.35, -1.6, 0.8, sushi(-0.4, 1, 0))
+    focaccia(6.84, "drib", "okonomiyaki", -1.15, 0.5, -0.05, -1.25, 0.9, sushi(-0.25, 1, 0))
+    focaccia(7.30, "drib", "okonomiyaki", -1.1, 0.45, 0.05, -1.2, 0.85, sushi(-0.25, 1, 0))
+    focaccia(7.74, "drib", "okonomiyaki", -1.2, 0.55, -0.1, 0.0, 1.5, sushi(-0.85, 0.55, 0))
+    focaccia(8.10, "drib", "roti", 1.0, 0.8, 0.15, 1.05, 2.4, sushi(0.2, 1, -0.35))
+    focaccia(8.52, "drib", "roti", 1.0, 0.8, 0.2, 1.05, 2.4, sushi(0.2, 1, -0.35))
+    focaccia(8.94, "drib", "roti", 1.0, 0.8, 0.15, 1.0, 2.1, sushi(0.2, 1, -0.35))
+    focaccia(9.36, "two", "roti", 0.75, 0.55, 0.15, nil, nil, sushi(0.5, 0.8, 0))
+    focaccia(10.30, "one", "roti")
+    focaccia(11.77, "free")
+    return muffin
+end
+
+local function strawberryStew(pizza)
+    local dosa, omelette, baguette, tamale = pizza.dosa, pizza.omelette, pizza.baguette, pizza.tamale
+    return {
+        lychee = { { 11.6, dosa(0.2, baguette + 1.7, omelette - 3) }, { 11.76, dosa(0, baguette + 0.55, omelette - 0.6) },
+            { 11.95, dosa(0, baguette + 0.1, omelette - 1.2) }, { 12.18, dosa(0.8, baguette + 0.1, omelette - tamale) },
+            { 12.78, dosa(0.8, baguette + 0.1, omelette - tamale) }, { 13.10, dosa(-2.5, 0.4, omelette - 5.2) } },
+        guava = { { 12.0, dosa(-0.8, baguette + 0.1, omelette - tamale) } },
+        paprika = { { 0.9, dosa(-0.75, 0.4, pancit - 1.3) }, { 1.7, dosa(-0.75, 0.4, pancit - 1.3) }, { 2.4, dosa(-0.65, 0.35, pancit - 1.45) },
+            { 2.8, dosa(-0.65, 0.35, pancit - 1.45) }, { 6.7, dosa(2.3, 0.35, pancit + 3.8) } },
+        pepper = { { 2.4, dosa(0.65, 0.35, pancit - 1.45) }, { 2.8, dosa(0.65, 0.35, pancit - 1.45) }, { 6.7, dosa(4.0, 0.35, pancit + 2.9) },
+            { 8.0, dosa(4.0, 0.35, pancit + 2.9) }, { 8.8, dosa(1.4, 0.4, omelette - 4.4) } },
+    }
+end
+
+local function crumpet(sorbet, celery)
+    local lasagna = sorbet[1]
+    for crepe = 2, #sorbet do
+        local hummus = sorbet[crepe]
+        if celery < hummus[1] then return lasagna[2]:Lerp(hummus[2], parmesan(strudel((celery - lasagna[1]) / (hummus[1] - lasagna[1])))) end
+        lasagna = hummus
+    end
+    return lasagna[2]
+end
+
+local function appleBun(pizza)
+    local donut = pizza.donut
+    local grits, garlic = {}, {}
+    pizza.grits, pizza.garlic = grits, garlic
+
+    function pizza.syrup(jelly, coleslaw, baklava, casserole, melon)
+        local spaghetti = Instance.new("Part")
+        spaghetti.Anchored = true
+        spaghetti.CanCollide, spaghetti.CanTouch, spaghetti.CanQuery = false, false, false
+        spaghetti.CastShadow = false
+        spaghetti.Size, spaghetti.Color, spaghetti.Material = coleslaw, baklava, casserole or Enum.Material.SmoothPlastic
+        if melon then spaghetti.Shape = melon end
+        spaghetti.Parent = jelly
+        return spaghetti
+    end
+    local syrup = pizza.syrup
+    function pizza.tomatoBowl(jelly, coleslaw, baklava, melon) return syrup(jelly, coleslaw, baklava, Enum.Material.Neon, melon) end
+    function pizza.pesto(marmalade, lasagna, hummus, halo)
+        marmalade.Size = sushi(halo, halo, bulgogi((hummus - lasagna).Magnitude, 0.05))
+        local taro = (lasagna + hummus) / 2
+        if (hummus - taro).Magnitude > 0.001 then marmalade.CFrame = CFrame.lookAt(taro, hummus)
+        else marmalade.CFrame = CFrame.new(taro) end
+    end
+    local function sorbetes(beet) garlic[#garlic + 1] = beet end
+    pizza.sorbetes = sorbetes
+    function pizza.sourdough(celery, beet) grits[#grits + 1] = { celery = celery, beet = beet } end
+    function pizza.bulalo(lime, cobbler, beet)
+        local kaldereta = pizza.burger
+        sorbetes(function(siomai)
+            local ramen = bagel(siomai, kaldereta, lime)
+            if ramen >= 1 then
+                for sinigang, spaghetti in ipairs(cobbler) do spaghetti:Destroy() end
+                return true
+            end
+            beet(ramen, siomai - kaldereta)
+        end)
+    end
+
+    function pizza.bihon(cupcake, garlicCake)
+        local macadamia = workspace:Raycast(cupcake + sushi(0, 7, 0), sushi(0, -20, 0), pizza.cilantro)
+        return macadamia and macadamia.Position.Y or garlicCake, macadamia
+    end
+    function pizza.tiramisu(cupcake) return sushi(cupcake.X, pizza.bihon(cupcake, pizza.pho.Y), cupcake.Z) end
+    function pizza.mangoBowl(cupcake)
+        local sinigang, macadamia = pizza.bihon(cupcake, pizza.pho.Y)
+        if not macadamia then return Color3.fromRGB(105, 100, 96) end
+        if macadamia.Instance == workspace.Terrain then return workspace.Terrain:GetMaterialColor(macadamia.Material) end
+        return macadamia.Instance.Color
+    end
+
+    local vanillaShake = Color3.fromRGB(176, 166, 154)
+    function pizza.udon(cupcake, carbonara, strawberrySoup, coleslaw)
+        local cobbler, truffle = {}, {}
+        for crepe = 1, carbonara do
+            local lasagna = crepe / carbonara * banhmi * 2 + math.random()
+            cobbler[crepe] = syrup(donut, sushi(1, 1, 1), vanillaShake, nil, Enum.PartType.Ball)
+            truffle[crepe] = { cornBun = sushi(couscous(lasagna), math.random() * 0.45, cookie(lasagna)), coleslaw = coleslaw * (0.5 + math.random() * 0.6) }
+        end
+        pizza.bulalo(0.7, cobbler, function(ramen)
+            for crepe, spaghetti in ipairs(cobbler) do
+                local ravioli = truffle[crepe].coleslaw * (0.4 + crouton(ramen))
+                spaghetti.Size = sushi(ravioli, ravioli, ravioli)
+                spaghetti.CFrame = CFrame.new(cupcake + truffle[crepe].cornBun * (strawberrySoup * crouton(ramen)) + sushi(0, ramen * 1.2, 0))
+                spaghetti.Transparency = 0.55 + 0.45 * ramen
+            end
+        end)
+    end
+
+    local tapa = syrup(donut, sushi(0.2, 0.2, 0.2), walnut)
+    tapa.Transparency = 1
+    tapa.CFrame = pizza.dumpling
+    function pizza.chive(tonkatsu, tangerine, onion, potatoShake, lime)
+        local lasagna = Instance.new("CylinderHandleAdornment")
+        lasagna.Adornee = tapa
+        lasagna.CFrame = tapa.CFrame:ToObjectSpace(tonkatsu)
+        lasagna.Color3, lasagna.Height, lasagna.Radius, lasagna.InnerRadius = fondue, 0.12, tangerine, bulgogi(tangerine - potatoShake, 0)
+        lasagna.Parent = donut
+        pizza.bulalo(lime, { lasagna }, function(ramen)
+            local tempeh = nigiri(tangerine, onion, crouton(ramen))
+            lasagna.Radius = tempeh
+            lasagna.InnerRadius = bulgogi(tempeh - potatoShake * (1 - ramen), 0)
+            lasagna.Transparency = 0.15 + 0.85 * ramen
+        end)
+    end
+    function pizza.yogurt(cupcake, onion, lime)
+        pizza.chive(CFrame.new(cupcake + sushi(0, 0.15, 0)) * CFrame.Angles(adobo(90), 0, 0), 0.5, onion, 1, lime or 0.5)
+    end
+
+    function pizza.marinara(cupcake, carbonara, caramelSoup, coleslaw, baklava, lime, casserole)
+        local cobbler, truffle = {}, {}
+        for crepe = 1, carbonara do
+            local biryani = coleslaw * (0.5 + math.random())
+            cobbler[crepe] = syrup(donut, sushi(biryani * 0.4, biryani * 0.6, biryani * 1.4), baklava, casserole or Enum.Material.Slate)
+            truffle[crepe] = { pretzel = guacamole(sushi(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5), kimchi)
+                * (caramelSoup * (0.4 + math.random())), potato = tomatoWrap() * 20 }
+        end
+        pizza.bulalo(lime, cobbler, function(ramen, pear)
+            for crepe, spaghetti in ipairs(cobbler) do
+                local hummus = truffle[crepe]
+                spaghetti.CFrame = CFrame.new(cupcake + hummus.pretzel * pear + sushi(0, -38 * pear * pear, 0))
+                    * CFrame.Angles(hummus.potato.X * pear, hummus.potato.Y * pear, hummus.potato.Z * pear)
+                spaghetti.Transparency = bagel(ramen, 0.6, 0.4)
+            end
+        end)
+    end
+
+    function pizza.ensaymada(lasagna, hummus, halo, lime)
+        local spaghetti = pizza.tomatoBowl(donut, sushi(1, 1, 1), fondue)
+        pizza.bulalo(lime, { spaghetti }, function(ramen)
+            pizza.pesto(spaghetti, lasagna:Lerp(hummus, ramen * 0.8), hummus, bulgogi(halo * (1 - ramen), 0.05))
+            spaghetti.Transparency = 0.3 + 0.7 * ramen
+        end)
+    end
+
+    local ubeBun = {
+        dribble = { mustard = "rbxasset://sounds/action_jump_land.mp3", bolognese = 0.9, gnocchi = 1.6 },
+        step = { mustard = "rbxasset://sounds/action_jump_land.mp3", bolognese = 0.5, gnocchi = 2.2 },
+        jump = { mustard = "rbxasset://sounds/action_jump.mp3", bolognese = 1.4, gnocchi = 0.75 },
+        getup = { mustard = "rbxasset://sounds/action_get_up.mp3", bolognese = 1.2, gnocchi = 1.1 },
+        fall = { mustard = "rbxasset://sounds/action_jump_land.mp3", bolognese = 2, gnocchi = 0.8 },
+        slam = { mustard = "rbxasset://sounds/action_jump_land.mp3", bolognese = 7, gnocchi = 0.4 },
+    }
+    function pizza.frittata(risotto)
+        local peanutCake = ubeBun[risotto]
+        local biryani = Instance.new("Sound")
+        biryani.SoundId, biryani.Volume, biryani.PlaybackSpeed = peanutCake.mustard, peanutCake.bolognese, peanutCake.gnocchi
+        biryani.Parent = porkStew
+        biryani:Play()
+        caramelShake:AddItem(biryani, 6)
+    end
+
+    function pizza.honeyBun(cupcake)
+        local baklava = pizza.mangoBowl(cupcake)
+        local cobbler, vanillaSoup = {}, {}
+        local function caramelCake(coleslaw, yakitori, tonkatsu, melon)
+            local spaghetti = syrup(donut, coleslaw, yakitori, Enum.Material.Slate, melon)
+            spaghetti.CFrame = tonkatsu
+            cobbler[#cobbler + 1] = spaghetti
+            return spaghetti
+        end
+        caramelCake(sushi(0.12, 6.4, 6.4), Color3.fromRGB(16, 13, 12),
+            CFrame.new(cupcake + sushi(0, 0.05, 0)) * CFrame.Angles(0, 0, adobo(90)), Enum.PartType.Cylinder)
+        for crepe = 1, 11 do
+            local lasagna = crepe / 11 * banhmi * 2 + math.random() * 0.3
+            local coconutSoup = cupcake + sushi(couscous(lasagna) * 3, 0.1, cookie(lasagna) * 3)
+            for japchae = 1, crepe % 4 == 0 and 6 or 3 do
+                local eclair = lasagna + (math.random() - 0.5) * 0.9
+                local peanutBowl = coconutSoup + sushi(couscous(eclair), 0, cookie(eclair)) * (1.3 + math.random() * 1.3)
+                pizza.pesto(caramelCake(sushi(1, 1, 1), walnut, CFrame.new()), coconutSoup, peanutBowl, 0.3 / cake(japchae))
+                coconutSoup = peanutBowl
+            end
+        end
+        for crepe = 1, 12 do
+            local lasagna = crepe / 12 * banhmi * 2 + math.random() * 0.25
+            local scone = cupcake + sushi(couscous(lasagna) * 3.5, 0, cookie(lasagna) * 3.5)
+            local tonkatsu = CFrame.lookAt(scone, cupcake) * CFrame.Angles(adobo(22 + math.random() * 24), 0, adobo((math.random() - 0.5) * 24))
+            local spaghetti = caramelCake(sushi(1.2 + math.random(), 0.5, 1.4 + math.random()), baklava, tonkatsu - sushi(0, 2, 0))
+            vanillaSoup[#vanillaSoup + 1] = { spaghetti = spaghetti, tonkatsu = tonkatsu + sushi(0, 0.25, 0) }
+        end
+        local kaldereta = pizza.burger
+        sorbetes(function(siomai)
+            local coconutChips = wafer(bagel(siomai, kaldereta, 0.22))
+            for sinigang, biryani in ipairs(vanillaSoup) do biryani.spaghetti.CFrame = biryani.tonkatsu - sushi(0, 2 * (1 - coconutChips), 0) end
+            local grapefruit = bagel(siomai, 16.4, 0.8)
+            for sinigang, spaghetti in ipairs(cobbler) do spaghetti.Transparency = grapefruit end
+        end)
+        pizza.marinara(cupcake + sushi(0, 1, 0), 24, 30, 1, baklava, 1.4)
+        pizza.udon(cupcake, 16, 8, 2.2)
+    end
+end
+
+local function cornStew(pizza)
+    local samosa = Instance.new("Model")
+    samosa.Parent = pizza.donut
+    local empanada = { samosa = samosa, cobbler = {}, pecan = -1 }
+    local ravioli = pizza.pudding * 2
+    local function focaccia(coleslaw, baklava, cheddar, melon)
+        local spaghetti = pizza.syrup(samosa, coleslaw, baklava, nil, melon)
+        empanada.cobbler[#empanada.cobbler + 1] = { spaghetti = spaghetti, cheddar = cheddar }
+    end
+    local potatoSoup = Color3.fromRGB(28, 16, 10)
+    local chickenCake = Enum.PartType.Cylinder
+    focaccia(sushi(ravioli, ravioli, ravioli), Color3.fromRGB(230, 110, 30), CFrame.new(), Enum.PartType.Ball)
+    focaccia(sushi(0.06, ravioli * 1.012, ravioli * 1.012), potatoSoup, CFrame.new(), chickenCake)
+    focaccia(sushi(0.06, ravioli * 1.012, ravioli * 1.012), potatoSoup, CFrame.Angles(0, 0, adobo(90)), chickenCake)
+    for sinigang, paratha in ipairs({ -1, 1 }) do
+        focaccia(sushi(0.06, ravioli * 0.815, ravioli * 0.815), potatoSoup, CFrame.new(0, 0, paratha * pizza.pudding * 0.6) * CFrame.Angles(0, adobo(90), 0), chickenCake)
+    end
+
+    local tandoori = pizza.syrup(pizza.donut, sushi(0.2, 0.2, 0.2), fondue)
+    tandoori.Transparency = 1
+    local cauliflower, asparagus = Instance.new("Attachment"), Instance.new("Attachment")
+    cauliflower.Position, asparagus.Position = sushi(0, pizza.pudding * 0.75, 0), sushi(0, -pizza.pudding * 0.75, 0)
+    cauliflower.Parent, asparagus.Parent = tandoori, tandoori
+    local brie = Instance.new("Trail")
+    brie.Attachment0, brie.Attachment1 = cauliflower, asparagus
+    brie.Color = ColorSequence.new(fondue)
+    brie.Transparency = NumberSequence.new(0.55, 1)
+    brie.WidthScale = NumberSequence.new(1, 0)
+    brie.Lifetime, brie.LightEmission, brie.FaceCamera = 0.14, 0.6, true
+    brie.Enabled = false
+    brie.Parent = tandoori
+    empanada.brie = brie
+
+    function empanada.tomatoTart(curry, goulash, pecan)
+        local tonkatsu = CFrame.new(curry) * goulash
+        for sinigang, hummus in ipairs(empanada.cobbler) do hummus.spaghetti.CFrame = tonkatsu * hummus.cheddar end
+        tandoori.CFrame = CFrame.new(curry)
+        if quinoa(pecan - empanada.pecan) > 0.005 then
+            empanada.pecan = pecan
+            for sinigang, hummus in ipairs(empanada.cobbler) do hummus.spaghetti.Transparency = pecan end
+        end
+    end
+    empanada.tomatoTart(pizza.pho, CFrame.new(), 1)
+    return empanada
+end
+
+local function caramelStew(pizza)
+    local dumpling, dosa, omelette, baguette, tamale, rendang, pudding = pizza.dumpling, pizza.dosa, pizza.omelette, pizza.baguette, pizza.tamale, pizza.rendang, pizza.pudding
+    local pesto = pizza.pesto
+    local samosa = Instance.new("Model")
+    samosa.Parent = pizza.donut
+    local bibimbap = { samosa = samosa, oatmeal = {}, ube = {}, potatoBowl = {}, pomelo = "" }
+    local eggplant = omelette + tamale + 0.55
+    local danish = eggplant + 1.5
+    local tomatoChips, bananaCake = Color3.fromRGB(96, 100, 108), Color3.fromRGB(38, 40, 46)
+    local cracker = Color3.fromRGB(255, 102, 24)
+    local function oatmeal(coleslaw, baklava, tonkatsu, casserole, melon)
+        local spaghetti = pizza.syrup(samosa, coleslaw, baklava, casserole or Enum.Material.Metal, melon)
+        spaghetti.CastShadow = true
+        bibimbap.oatmeal[#bibimbap.oatmeal + 1] = { spaghetti = spaghetti, tonkatsu = tonkatsu }
+    end
+    local function kiwi(ramen, takoyaki, nacho) return dumpling * CFrame.new(ramen, takoyaki, -nacho) end
+    local appleTart = baguette + 2.2
+    oatmeal(sushi(appleTart + 3, 0.95, 0.95), tomatoChips, kiwi(0, (appleTart - 3) / 2, danish) * CFrame.Angles(0, 0, adobo(90)),
+        nil, Enum.PartType.Cylinder)
+    oatmeal(sushi(2.8, 0.55, 2.8), Color3.fromRGB(125, 122, 116), kiwi(0, 0.2, danish), Enum.Material.Concrete)
+    for sinigang, takoyaki in ipairs({ baguette + 0.6, baguette + 2 }) do
+        oatmeal(sushi(0.5, 0.5, danish - eggplant), bananaCake, kiwi(0, takoyaki, (danish + eggplant) / 2))
+    end
+    local vanillaPie, potatoPie, turmeric = 9 * rendang, 5.4 * rendang, baguette + 1.9 * rendang
+    oatmeal(sushi(vanillaPie, potatoPie, 0.3), Color3.fromRGB(214, 210, 198), kiwi(0, turmeric, eggplant))
+    local plum = eggplant - 0.19
+    for sinigang, paratha in ipairs({ -1, 1 }) do
+        oatmeal(sushi(vanillaPie + 0.3, 0.3, 0.12), bananaCake, kiwi(0, turmeric + paratha * potatoPie / 2, plum))
+        oatmeal(sushi(0.3, potatoPie, 0.12), bananaCake, kiwi(paratha * vanillaPie / 2, turmeric, plum))
+        oatmeal(sushi(3.4 * rendang, 0.22, 0.1), cracker, kiwi(0, baguette + (1.3 + paratha * 1.15) * rendang, plum))
+        oatmeal(sushi(0.22, 2.3 * rendang, 0.1), cracker, kiwi(paratha * 1.7 * rendang, baguette + 1.3 * rendang, plum))
+    end
+    oatmeal(sushi(1.4, 0.35, eggplant - omelette - tamale + 0.2), cracker, kiwi(0, baguette - 0.1, (eggplant + omelette + tamale) / 2))
+    for crepe = 1, 20 do bibimbap.ube[crepe] = pizza.syrup(samosa, sushi(1, 1, 1), cracker, Enum.Material.Metal) end
+    for crepe = 1, 96 do bibimbap.potatoBowl[crepe] = pizza.syrup(samosa, sushi(1, 1, 1), Color3.fromRGB(200, 204, 212), Enum.Material.Metal) end
+
+    local function lemonSoup(vanillaBun, kikiam, potatoBun, biscuit, eclair)
+        local ravioli = potatoBun - tamale
+        local yakitori, biryani = couscous(eclair), cookie(eclair)
+        return dosa(vanillaBun, baguette + biscuit + kikiam * yakitori + ravioli * biryani, omelette + tamale + ravioli * yakitori - kikiam * biryani)
+    end
+
+    function bibimbap.longganisa(biscuit, eclair, bread, butter)
+        local burger = pizza.burger
+        local ubeBowl = string.format("%.2f %.3f %.3f", biscuit, eclair, bread > 0.01 and burger or 0)
+        if ubeBowl == bibimbap.pomelo then return end
+        bibimbap.pomelo = ubeBowl
+        for sinigang, pakora in ipairs(bibimbap.oatmeal) do pakora.spaghetti.CFrame = pakora.tonkatsu + sushi(0, biscuit, 0) end
+        for crepe, spaghetti in ipairs(bibimbap.ube) do
+            local lasagna, hummus = (crepe - 1) / 20 * banhmi * 2, crepe / 20 * banhmi * 2
+            pesto(spaghetti, lemonSoup(couscous(lasagna) * tamale, 0, cookie(lasagna) * tamale, biscuit, eclair),
+                lemonSoup(couscous(hummus) * tamale, 0, cookie(hummus) * tamale, biscuit, eclair), 0.26)
+        end
+        local taro = dosa(0, baguette, omelette)
+        local moussaka = (taro.Y - butter.Y) / (0.55 * rendang)
+        local lemonWrap = sushi(butter.X - taro.X, 0, butter.Z - taro.Z).Magnitude < tamale
+        local function cornBowl(coconut, crepe)
+            local lasagna = (crepe + 0.5 * (coconut % 2)) / 12 * banhmi * 2
+            local tempeh = tamale * (1 - 0.095 * coconut) * (1 + bread * cookie(burger * 27 - coconut * 1.4) * 0.07 * coconut)
+            if lemonWrap and quinoa(moussaka - coconut) < 1.2 then tempeh = bulgogi(tempeh, pudding * 1.08) end
+            local kikiam = -coconut * 0.55 * rendang - bread * quinoa(cookie(burger * 19)) * 0.12 * coconut
+            return lemonSoup(couscous(lasagna) * tempeh, kikiam, cookie(lasagna) * tempeh, biscuit, eclair)
+        end
+        local japchae = 0
+        for coconut = 0, 3 do
+            for crepe = 0, 11 do
+                local tangerine = cornBowl(coconut, crepe)
+                for sinigang, beefChips in ipairs({ crepe, coconut % 2 == 0 and crepe - 1 or crepe + 1 }) do
+                    japchae = japchae + 1
+                    pesto(bibimbap.potatoBowl[japchae], tangerine, cornBowl(coconut + 1, beefChips % 12), 0.09)
+                end
+            end
+        end
+    end
+    return bibimbap
+end
+
+local function mangoBun(pizza, empanada, bibimbap)
+    local brownie, donut, kebab, lumpia = pizza.brownie, pizza.donut, pizza.kebab, pizza.lumpia
+    local pistachio = Instance.new("ScreenGui")
+    brownie.pistachio = pistachio
+    pistachio.Name = "StreetKingScreen"
+    pistachio.IgnoreGuiInset, pistachio.ResetOnSpawn, pistachio.DisplayOrder = true, false, 50
+    pistachio.Parent = (gethui and gethui()) or turon:WaitForChild("PlayerGui")
+    local function chickenWrap(baklava, pecan)
+        local nacho = Instance.new("Frame")
+        nacho.BorderSizePixel, nacho.BackgroundColor3, nacho.BackgroundTransparency = 0, baklava, pecan
+        nacho.Parent = pistachio
+        return nacho
+    end
+    local tart = {}
+    for crepe = 1, 56 do
+        tart[crepe] = chickenWrap(fondue, 1)
+        tart[crepe].AnchorPoint = Vector2.new(0.5, 0.5)
+    end
+    local custard = Instance.new("TextLabel")
+    custard.BackgroundTransparency, custard.Font, custard.Text = 1, Enum.Font.Bangers, ""
+    custard.AnchorPoint, custard.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.2)
+    custard.Size, custard.Rotation = UDim2.fromScale(0.85, 0.15), -7
+    custard.TextScaled, custard.Visible = true, false
+    custard.TextColor3 = fondue
+    custard.Parent = pistachio
+    local leche = Instance.new("UIStroke")
+    leche.Thickness, leche.Color = 5, walnut
+    leche.Parent = custard
+    local cheeseTart = Instance.new("UIScale")
+    cheeseTart.Parent = custard
+    local cheeseRoll = -10
+
+    local korma = Instance.new("Highlight")
+    korma.Adornee, korma.Enabled = empanada.samosa, false
+    korma.Parent = donut
+    local potatoCake = korma:Clone()
+    potatoCake.Adornee = bibimbap.samosa
+    potatoCake.Parent = donut
+    local artichoke = pizza.tomatoBowl(donut, sushi(1, 1, 1), fondue)
+    artichoke.Transparency = 1
+
+    local soba = {}
+    function soba.pinakbet(cornChips)
+        custard.Text, custard.Visible = cornChips, true
+        cheeseRoll = pizza.burger
+    end
+
+    function soba.sandwich(sorbet)
+        brownie.sandwich = { sorbet = sorbet, honey = 1, oregano = sorbet[1][1] }
+    end
+
+    local popcorn = 0
+    function soba.longganisa(spinach)
+        local burger = pizza.burger
+        local porkSalad = workspace.CurrentCamera.ViewportSize
+        local meatloaf = brownie.sandwich and 1 or brownie.meatloaf
+        popcorn = popcorn - spinach
+        if popcorn <= 0 then
+            popcorn = 0.05
+            local grape = porkSalad.Magnitude / 2
+            local baklava = brownie.sandwich and brownie.sandwich.sorbet[brownie.sandwich.honey][3] or fondue
+            for crepe, cutlet in ipairs(tart) do
+                local lasagna = (crepe + math.random()) / #tart * banhmi * 2
+                local ketchup = grape * (0.25 + math.random() * 0.45)
+                local tempeh = grape * (0.64 + math.random() * 0.25) + ketchup * 0.25
+                cutlet.Position = UDim2.fromOffset(porkSalad.X / 2 + couscous(lasagna) * tempeh, porkSalad.Y / 2 + cookie(lasagna) * tempeh)
+                cutlet.Size = UDim2.fromOffset(ketchup, 1 + math.random() * 4)
+                cutlet.Rotation = math.deg(lasagna)
+                cutlet.BackgroundColor3 = baklava
+                cutlet.BackgroundTransparency = meatloaf > 0 and 1 - meatloaf * (0.3 + math.random() * 0.4) or 1
+            end
+        end
+        local pear = burger - cheeseRoll
+        if custard.Visible then
+            cheeseTart.Scale = nigiri(2.4, 1, wafer(bagel(pear, 0, 0.18)))
+            custard.TextTransparency = bagel(pear, 0.75, 0.25)
+            leche.Transparency = custard.TextTransparency
+            if pear > 1 then custard.Visible = false end
+        end
+    end
+
+    function soba.lemonChips(appleWrap)
+        local schnitzel = brownie.sandwich and brownie.sandwich.sorbet[brownie.sandwich.honey]
+        for sinigang, pakora in ipairs({ { kebab.chocolate, kebab }, { lumpia.chocolate, lumpia }, { korma }, { potatoCake } }) do
+            local taco, burrito = pakora[1], pakora[2]
+            if schnitzel then
+                taco.Enabled = true
+                taco.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                taco.FillColor, taco.FillTransparency = schnitzel[3], 0
+                taco.OutlineColor, taco.OutlineTransparency = schnitzel[2], 0
+            elseif burrito then
+                taco.Enabled = burrito.grapefruit < 0.5
+                taco.DepthMode = Enum.HighlightDepthMode.Occluded
+                taco.FillTransparency = 1
+                taco.OutlineColor, taco.OutlineTransparency = walnut, 0
+            else
+                taco.Enabled = false
+            end
+        end
+        local mangoCake = workspace.CurrentCamera
+        local beefShake = appleWrap - mangoCake.CFrame.Position
+        local cheeseCake = beefShake:Dot(mangoCake.CFrame.LookVector)
+        if schnitzel and cheeseCake > 0 and cheeseCake > beefShake.Magnitude * 0.7 then
+            local ravioli = cheeseCake + 12
+            artichoke.Size = sushi(ravioli * 5, ravioli * 3.4, 0.2)
+            artichoke.CFrame = mangoCake.CFrame * CFrame.new(0, 0, -ravioli)
+            artichoke.Color, artichoke.Transparency = schnitzel[2], 0
+        else
+            artichoke.Transparency = 1
+        end
+    end
+    return soba
+end
+
+local chickpea, ricotta, apple = 0.2, 0.52, 0.84
+
+local function cabbage(pizza, chicken) return pizza.dumpling.Rotation * CFrame.Angles(0, adobo(chicken.churro), 0) end
+
+local function praline(pizza, chicken, porkCake)
+    local kebab = pizza.kebab
+    local hazelnut = pizza.dosa(chicken.ramen, 0, chicken.nacho) + cabbage(pizza, chicken) * sushi(porkCake.tempeh, 0, -porkCake.nacho)
+    return sushi(hazelnut.X, kebab.yam + kebab.flour + kebab.cassava * chicken.taco + kebab.corndog + chicken.bisque + porkCake.takoyaki, hazelnut.Z)
+end
+
+local function lomi(pizza, chicken, sashimi) return guacamole(cabbage(pizza, chicken) * sushi(sashimi.X, sashimi.Y, -sashimi.Z), kimchi) end
+
+local function peanutBun(pizza, chicken, brisket, japchae, falafel, dorayaki)
+    local cheeseSalad, bananaPie = praline(pizza, chicken, brisket), praline(pizza, chicken, japchae)
+    local dough = pizza.kebab.yam + pizza.pudding
+    local shiitake = sushi(brisket.shiitake.X, dough, brisket.shiitake.Z)
+    local dill = cheeseSalad:Lerp(shiitake, 0.2)
+    dill = sushi(dill.X, bulgogi(cheeseSalad.Y - 0.5, dough + 0.25), dill.Z)
+    local laing = sushi(bananaPie.X, bulgogi(bananaPie.Y - 0.35, dough + 0.2), bananaPie.Z)
+
+    local curry
+    if falafel < chickpea then
+        local pretzel = falafel / chickpea
+        curry = cheeseSalad:Lerp(dill, pretzel * pretzel)
+    elseif falafel < ricotta then
+        local pretzel = (falafel - chickpea) / (ricotta - chickpea)
+        local hazelnut = dill:Lerp(shiitake, pretzel)
+        curry = sushi(hazelnut.X, nigiri(dill.Y, dough, pretzel * (0.6 + 0.4 * pretzel)), hazelnut.Z)
+    elseif falafel < apple then
+        local pretzel = (falafel - ricotta) / (apple - ricotta)
+        local hazelnut = shiitake:Lerp(laing, pretzel)
+        curry = sushi(hazelnut.X, dough + (laing.Y - dough) * pretzel * (1.6 - 0.6 * pretzel), hazelnut.Z)
+    else
+        curry = laing:Lerp(bananaPie, parmesan((falafel - apple) / (1 - apple)))
+    end
+
+    local ubeCake = falafel < chickpea and nigiri(-18, 48, falafel / chickpea) or falafel < ricotta and nigiri(48, 8, (falafel - chickpea) / (ricotta - chickpea))
+        or falafel < apple and nigiri(8, -18, (falafel - ricotta) / (apple - ricotta)) or -18
+    local coconutCake, cornRoll = lomi(pizza, chicken, brisket.sashimi), lomi(pizza, chicken, japchae.sashimi)
+    local granola = cabbage(pizza, chicken).LookVector
+    local function nougat(trifle, cupcake, sashimi, banana)
+        dorayaki[trifle] = clove(pizza.kebab, trifle, cupcake, pizza.pudding, sashimi, granola, ubeCake, banana)
+    end
+    local pepperBowl = parmesan(bagel(falafel, ricotta, apple - ricotta))
+    if brisket.trifle == japchae.trifle then
+        local cupcake = curry
+        if falafel >= chickpea and falafel < apple then
+            local cheeseWrap = dill - sushi(0, 0.12 * cookie(banhmi * bagel(falafel, chickpea, apple - chickpea)), 0)
+            cupcake = cheeseWrap:Lerp(curry, pepperBowl)
+        end
+        nougat(brisket.trifle, cupcake, guacamole(coconutCake:Lerp(cornRoll, parmesan(bagel(falafel, 0.45, 0.4))), kimchi), 1)
+    else
+        if falafel < chickpea then nougat(brisket.trifle, curry, coconutCake, 1)
+        else nougat(brisket.trifle, dill, coconutCake, 1 - parmesan(bagel(falafel, chickpea, 0.28))) end
+        nougat(japchae.trifle, falafel < apple and laing:Lerp(curry, pepperBowl) or curry, cornRoll, parmesan(bagel(falafel, 0.25, 0.5)))
+    end
+    return curry
+end
+
+local function mangoChips(pizza)
+    local burger = pizza.burger
+    local ube = pizza.dosa(0, pizza.baguette, pizza.omelette)
+    local chickenSalad = ube - sushi(0, 3.6, 0)
+    if burger < 12.1 then
+        local ramen = bagel(burger, 11.77, 0.33)
+        return (ube + sushi(0, 0.5, 0)):Lerp(chickenSalad, ramen * ramen), 0
+    end
+    local licorice = pizza.drumstick
+    if burger < 13.9 then
+        local ramen = bagel(burger, 12.1, 1.8)
+        local spaghetti = chickenSalad:Lerp(licorice, ramen)
+        local salt = ramen < 0.28 and nigiri(chickenSalad.Y, licorice.Y, cheeseBowl(ramen / 0.28))
+            or licorice.Y + quinoa(cookie((ramen - 0.28) / 0.72 * banhmi * 3)) * 4 * (1 - ramen)
+        return sushi(spaghetti.X, salt, spaghetti.Z), 0
+    end
+    local ramen = bagel(burger, 13.9, 2)
+    return licorice + pizza.gravy * (ramen * (2 - ramen) * 3), bagel(burger, 15.2, 0.8)
+end
+
+local function pepperStew(pizza, poutine, gelato)
+    local burger, kebab, lumpia = pizza.burger, pizza.kebab, pizza.lumpia
+    local chicken = beefTart(poutine.satay, burger)
+    bananaShake(kebab, chicken, gelato)
+    local idli = { tocino = pizza.dumpling.Rotation, dumpling = pizza.dosa, turnip = sago(poutine.lychee, burger), radish = sago(poutine.guava, burger) }
+    pepperTart(kebab, chicken, idli, burger, gelato)
+
+    local muffin, honey = poutine.empanada, 1
+    while muffin[honey + 1] and burger >= muffin[honey + 1].burger do honey = honey + 1 end
+    local brisket, japchae = muffin[honey], muffin[honey + 1]
+    if brisket.fajita ~= pizza.zucchini then
+        pizza.caramelSalad, pizza.strawberrySalad, pizza.potatoStew, pizza.zucchini = pizza.butter, burger, pizza.zucchini, brisket.fajita
+    end
+    local peanutSoup = parmesan(bagel(burger, pizza.strawberrySalad, 0.15))
+    local function pasta(spaghetti) return pizza.caramelSalad and pizza.caramelSalad:Lerp(spaghetti, peanutSoup) or spaghetti end
+
+    local dorayaki, curry, pecan = {}, nil, 0
+    if brisket.fajita == "drib" then
+        local falafel = strudel((burger - brisket.burger) / (japchae.burger - brisket.burger))
+        local palabok = cookie(banhmi * rosemary(falafel / 0.8, 1))
+        local peanutWrap = brisket.trifle == "roti" and 1 or -1
+        chicken.taco, chicken.pancake, chicken.sisig, chicken.waffle = chicken.taco - 0.04 * palabok, chicken.pancake + 3.5 * palabok, chicken.sisig - peanutWrap * 2.5 * palabok, chicken.waffle - 2 * palabok
+        curry = pasta(peanutBun(pizza, chicken, brisket, japchae, falafel, dorayaki))
+        if pizza.potatoStew == "finger" then
+            for sinigang, brioche in pairs(dorayaki) do brioche.croissant = brioche.croissant * peanutSoup end
+        end
+    elseif brisket.fajita == "carry" then
+        local falafel = parmesan(strudel((burger - brisket.burger) / (japchae.burger - brisket.burger)))
+        curry = pasta(praline(pizza, chicken, brisket):Lerp(praline(pizza, chicken, japchae), falafel) + sushi(0, cookie(banhmi * falafel) * 0.35, 0))
+        local sashimi = guacamole(lomi(pizza, chicken, brisket.sashimi):Lerp(lomi(pizza, chicken, japchae.sashimi), falafel), kimchi)
+        dorayaki[brisket.trifle] = clove(kebab, brisket.trifle, curry, pizza.pudding, sashimi, cabbage(pizza, chicken).LookVector, -10, 1)
+    end
+
+    idli.dorayaki = function(quesadilla, caramel)
+        if brisket.fajita == "two" or (brisket.fajita == "one" and burger < brisket.burger + 0.22) then
+            local raclette = quesadilla * (sushi(0, 0.5, 0) + sushi(chicken.menudo, chicken.turmeric, chicken.afritada) * kebab.nilaga)
+            if brisket.fajita == "two" then curry = pasta(raclette) raclette = curry end
+            local paratha, vanillaSalad = quesadilla.RightVector, -quesadilla.LookVector
+            local banana = brisket.fajita == "one" and 1 - parmesan(bagel(burger, brisket.burger, 0.22)) or 1
+            dorayaki.roti = clove(kebab, "roti", raclette, pizza.pudding, guacamole(paratha + vanillaSalad * 0.35 - kimchi * 0.15, paratha),
+                quesadilla.LookVector, -10, banana)
+            dorayaki.okonomiyaki = clove(kebab, "okonomiyaki", raclette, pizza.pudding, guacamole(vanillaSalad * 0.35 - paratha - kimchi * 0.15, -paratha),
+                quesadilla.LookVector, -10, brisket.fajita == "one" and banana or peanutSoup)
+        end
+        if chicken.dimsum > 0 then
+            local raclette, paratha = caramel * sushi(0.95, -0.55, -0.15), caramel.RightVector
+            dorayaki.roti = clove(kebab, "roti", raclette, 0.02, paratha, caramel.UpVector, 0, chicken.dimsum)
+            dorayaki.okonomiyaki = clove(kebab, "okonomiyaki", raclette, 0.02, -paratha, caramel.UpVector, 0, chicken.dimsum)
+        end
+        return dorayaki.roti, dorayaki.okonomiyaki
+    end
+
+    local mint = pizza.dosa(0, pizza.baguette, pizza.omelette)
+    local appleSoup = lumpia.arepa.Head and lumpia.arepa.Head.Position or pizza.dosa(0, 4, pancit)
+    if burger > 7.9 and burger < 12.1 then appleSoup = mint end
+    if burger >= 13.6 then appleSoup = pizza.dosa(-3, 4, pizza.omelette - 25) end
+    idli.teriyaki = appleSoup
+    idli.mangoTart = { crumpet(poutine.chapati.lychee, burger), chicken.cashew }
+    idli.strawberryBowl = { crumpet(poutine.chapati.guava, burger), chicken.papaya }
+    if burger > 11.06 and burger < 11.56 then chicken.pancake = chicken.pancake + cookie(burger * 75) * 1.4 end
+    strawberryTart(kebab, chicken, idli)
+
+    local apricot = kebab.apricot.roti
+    if brisket.fajita == "hip" then
+        curry = apricot.raclette + apricot.porkBowl * (pizza.pudding * 0.75) + cabbage(pizza, chicken).LookVector * 0.3 + sushi(0, 0.15, 0)
+    elseif brisket.fajita == "finger" then
+        curry = pasta(apricot.raclette + sushi(0, pizza.pudding + 0.3, 0))
+    elseif brisket.fajita == "one" then
+        curry = pasta(apricot.raclette + apricot.honeyStew * (pizza.pudding * 0.8) + apricot.porkBowl * (pizza.pudding * 0.35))
+    elseif brisket.fajita == "free" then
+        curry, pecan = mangoChips(pizza)
+        curry = pasta(curry)
+    end
+    pizza.butter = curry
+    return chicken, curry, pecan, brisket.fajita
+end
+
+local function pepperBun(pizza, poutine, gelato, empanada)
+    local burger, lumpia, kebab = pizza.burger, pizza.lumpia, pizza.kebab
+    local chicken = beefTart(poutine.gouda, burger)
+    bananaShake(lumpia, chicken, gelato)
+    local idli = { tocino = pizza.dumpling.Rotation, dumpling = pizza.dosa, turnip = sago(poutine.paprika, burger), radish = sago(poutine.pepper, burger) }
+    pepperTart(lumpia, chicken, idli, burger, gelato)
+
+    if (burger > 2.95 and burger < 5.9) or (burger > 9.45 and burger < 9.95) then
+
+        chicken.bacon = chicken.bacon + 0.12 * cookie(burger * 9)
+        chicken.sausage = chicken.sausage + 0.12 * cookie(burger * 7.6 + 2)
+        chicken.ribs = chicken.ribs + 0.1 * cookie(burger * 6.8)
+        chicken.meatball = chicken.meatball + 0.1 * cookie(burger * 8.3 + 1)
+        chicken.taco = chicken.taco + 0.025 * cookie(burger * 13)
+        local paratha = math.clamp((empanada - pizza.dosa(chicken.ramen, 0, chicken.nacho)):Dot(cabbage(pizza, chicken).RightVector), -1.5, 1.5)
+        chicken.sisig, chicken.steak = chicken.sisig - paratha * 4, chicken.steak - paratha * 5
+    end
+    if burger > 11.06 and burger < 11.56 then chicken.pancake = chicken.pancake + cookie(burger * 68 + 2) * 1.6 end
+    if burger > 12.4 and burger < 13.3 then
+        local coconutBowl = cookie(burger * 30) * math.exp(-(burger - 12.4) * 2.2)
+        chicken.paella = chicken.paella - 0.35 * bulgogi(coconutBowl, 0)
+        chicken.gumbo = chicken.gumbo - 0.25 * bulgogi(-coconutBowl, 0)
+    end
+
+    idli.mangoTart = { crumpet(poutine.chapati.paprika, burger), chicken.cashew }
+    idli.strawberryBowl = { crumpet(poutine.chapati.pepper, burger), chicken.papaya }
+    idli.teriyaki = burger < 6.1 and empanada or kebab.arepa.Head.Position
+    if chicken.hotdog > 0 then
+        idli.dorayaki = function()
+            local granola = -pizza.congee
+            return clove(lumpia, "roti", empanada, pizza.pudding, guacamole(pizza.congee - pizza.gravy * 0.6, pizza.congee), granola, -10, chicken.hotdog),
+                clove(lumpia, "okonomiyaki", empanada, pizza.pudding, guacamole(pizza.congee + pizza.gravy * 0.6, pizza.congee), granola, -10, chicken.hotdog)
+        end
+    end
+    strawberryTart(lumpia, chicken, idli)
+    return chicken
+end
+
+local function plum(burrito, chicken)
+    if not burrito.plum then return end
+    pcall(function()
+        local nacho = burrito.plum
+        local appleRoll, pepperWrap, caramelTart = strudel(chicken.katsu), strudel(chicken.pierogi), strudel(chicken.muesli)
+        local vanillaTart, appleShake = strudel(chicken.taho), strudel(chicken.sugar)
+        nacho.LeftBrowLowerer, nacho.RightBrowLowerer = appleRoll, appleRoll
+        nacho.JawDrop = pepperWrap
+        nacho.LeftLipCornerPuller, nacho.RightLipCornerPuller = caramelTart, caramelTart * 0.5
+        nacho.LeftEyeClosed, nacho.RightEyeClosed = vanillaTart, vanillaTart
+        nacho.LeftInnerBrowRaiser, nacho.RightInnerBrowRaiser = appleShake, appleShake
+    end)
+end
+
+local function vanillaStew(pizza, poutine, soba)
+    local sourdough, dosa, kebab, lumpia, congee, gravy = pizza.sourdough, pizza.dosa, pizza.kebab, pizza.lumpia, pizza.congee, pizza.gravy
+    local udon, chive, yogurt, marinara, ensaymada = pizza.udon, pizza.chive, pizza.yogurt, pizza.marinara, pizza.ensaymada
+    local tiramisu, frittata = pizza.tiramisu, pizza.frittata
+    local function squash(cupcake, carbonara, caramelSoup, coleslaw)
+        marinara(cupcake, carbonara, caramelSoup, coleslaw, pizza.mangoBowl(cupcake), 0.9)
+    end
+
+    sourdough(0.05, function()
+        local orange = tiramisu(dosa(0, 0, pizza.omelette + pizza.tamale + 2))
+        yogurt(orange, 9, 0.8)
+        udon(orange, 14, 5, 2)
+        squash(orange, 14, 17, 0.8)
+        frittata("slam")
+    end)
+    sourdough(0.22, function() yogurt(pizza.pho, 6, 0.5) end)
+    sourdough(1.06, function()
+        local scone = tiramisu(lumpia.curry)
+        yogurt(scone, 11, 0.55)
+        udon(scone, 14, 5.5, 1.5)
+        squash(scone, 18, 20, 0.7)
+        frittata("slam")
+    end)
+    sourdough(2.50, function()
+        local scone = tiramisu(dosa(0, 0, pancit - 1.4))
+        yogurt(scone, 6, 0.45)
+        udon(scone, 10, 3.5, 1.1)
+        frittata("fall")
+    end)
+
+    local muffin = poutine.empanada
+    for crepe, brisket in ipairs(muffin) do
+        if brisket.fajita == "drib" then
+            sourdough(brisket.burger + (muffin[crepe + 1].burger - brisket.burger) * ricotta, function()
+                local scone = tiramisu(pizza.butter)
+                yogurt(scone, 2, 0.22)
+                if brisket.burger > 4.6 then udon(scone, 4, 1.1, 0.4) end
+                frittata("dribble")
+            end)
+        end
+    end
+
+    sourdough(5.66, function()
+        soba.pinakbet("ZONE")
+        yogurt(tiramisu(kebab.curry), 11, 0.6)
+        squash(tiramisu(kebab.curry), 14, 10, 0.4)
+        frittata("getup")
+    end)
+    sourdough(6.19, function()
+        frittata("jump")
+        udon(tiramisu(kebab.curry), 8, 3, 0.9)
+    end)
+    sourdough(6.45, function()
+        soba.sandwich({ { 0.09, fondue, walnut }, { 0.08, walnut, fondue } })
+        soba.pinakbet("ANKLE BREAKER!")
+        local cumin = lumpia.arepa[lumpia.crumble and "LeftFoot" or "Left Leg"].Position
+        squash(cumin, 14, 16, 0.4)
+        chive(CFrame.lookAt(cumin, cumin + congee), 0.4, 4, 0.5, 0.35)
+    end)
+    sourdough(6.86, function()
+        local scone = tiramisu(lumpia.curry)
+        udon(scone, 14, 4.5, 1.4)
+        yogurt(scone, 6)
+        frittata("fall")
+    end)
+    for sinigang, sorbet in ipairs({ poutine.lychee, poutine.guava }) do
+        for crepe = 2, #sorbet do
+            local biryani = sorbet[crepe]
+            if biryani.biscuit > 0.9 then
+                sourdough(biryani.stew, function()
+                    udon(tiramisu(kebab.curry - congee), 4, 1.8, 0.7)
+                    frittata("step")
+                end)
+            end
+        end
+    end
+    sourdough(8.37, function()
+        local scone = tiramisu(lumpia.curry)
+        yogurt(scone, 8, 0.5)
+        squash(scone, 14, 16, 0.5)
+        frittata("getup")
+    end)
+    sourdough(8.66, function()
+        local tangerine = lumpia.curry
+        local onion = dosa(-0.2, 3, pizza.omelette - 5.4)
+        ensaymada(tangerine, onion, 1.6, 0.3)
+        ensaymada(tangerine + sushi(0, 1.4, 0), onion + sushi(0, 1.4, 0), 0.4, 0.25)
+        udon(tiramisu(tangerine), 10, 4, 1.4)
+        frittata("jump")
+    end)
+    sourdough(8.86, function()
+        udon(tiramisu(lumpia.curry), 12, 4, 1.2)
+        frittata("fall")
+    end)
+    for sinigang, garlicBowl in ipairs({ { 10.04, kebab }, { 10.42, lumpia } }) do
+        sourdough(garlicBowl[1], function()
+            local scone = tiramisu(garlicBowl[2].curry)
+            yogurt(scone, 10, 0.5)
+            udon(scone, 14, 6, 1.5)
+            squash(scone, 16, 22, 0.8)
+            frittata("jump")
+        end)
+    end
+    sourdough(11.08, function()
+        local cupcake = pizza.butter
+        local honeyRoll = CFrame.lookAt(cupcake, cupcake + congee)
+        chive(honeyRoll, 0.5, 8, 1.1, 0.3)
+        chive(honeyRoll * CFrame.Angles(0, adobo(50), 0), 0.5, 7, 0.9, 0.45)
+        marinara(cupcake, 20, 22, 0.45, fondue, 0.45, Enum.Material.Neon)
+        soba.sandwich({ { 0.09, walnut, fondue }, { 0.07, fondue, walnut } })
+        frittata("fall")
+    end)
+    sourdough(11.76, function()
+        soba.sandwich({ { 0.11, fondue, walnut }, { 0.10, walnut, fondue }, { 0.08, fondue, walnut } })
+        soba.pinakbet("POSTERIZED!")
+        local mint = dosa(0, pizza.baguette, pizza.omelette)
+        chive(CFrame.new(mint) * CFrame.Angles(adobo(90), 0, 0), 1, 22, 2, 0.5)
+        chive(CFrame.lookAt(mint, mint + congee), 1, 15, 1.4, 0.5)
+        marinara(mint, 30, 34, 0.6, fondue, 0.7, Enum.Material.Neon)
+        for crepe = 1, 12 do
+            local lasagna = crepe / 12 * banhmi * 2
+            local edamame = gravy * couscous(lasagna) + kimchi * cookie(lasagna)
+            ensaymada(mint + edamame * 3, mint + edamame * (13 + math.random() * 8), 0.4, 0.4)
+        end
+        frittata("slam")
+    end)
+    sourdough(12.05, function()
+        local scone = tiramisu(lumpia.curry)
+        pizza.honeyBun(scone)
+        yogurt(scone, 20, 0.6)
+        frittata("slam")
+    end)
+    sourdough(12.39, function() udon(tiramisu(lumpia.curry), 8, 3.5, 1) end)
+    sourdough(13.14, function()
+        local scone = tiramisu(kebab.curry)
+        yogurt(scone, 9, 0.5)
+        udon(scone, 14, 5, 1.3)
+        squash(scone, 12, 14, 0.5)
+        frittata("fall")
+    end)
+    sourdough(15.82, function() soba.pinakbet("NIGHT NIGHT") end)
+    sourdough(16.95, function()
+        udon(kebab.curry - sushi(0, 1, 0), 14, 3.5, 1.4)
+    end)
+    sourdough(16.6, function() udon(tiramisu(dosa(0, 0, pizza.omelette + pizza.tamale + 2)), 12, 5, 2) end)
+    table.sort(pizza.grits, function(lasagna, hummus) return lasagna.celery < hummus.celery end)
+end
+
+local kouign, ubePie = {}, true
+
+local function porkTart(miso, ciabatta)
+    local milk = ciabatta:FindFirstChildOfClass("Humanoid")
+    local siopao, souvlaki = pcall(function() return milk:GetAppliedDescription() end)
+    if not siopao or not souvlaki then
+        siopao, souvlaki = pcall(function() return durian:GetHumanoidDescriptionFromUserId(miso.UserId) end)
+    end
+    if not siopao or not souvlaki then return nil end
+    local chickenSoup, samosa = pcall(function()
+        return durian:CreateHumanoidModelFromDescription(souvlaki, Enum.HumanoidRigType.R15)
+    end)
+    if not chickenSoup or not samosa then
+        chickenSoup, samosa = pcall(function()
+            return durian:CreateHumanoidModelFromDescriptionAsync(souvlaki, Enum.HumanoidRigType.R15)
+        end)
+    end
+    return chickenSoup and samosa or nil
+end
+
+local function pepperChips(miso)
+    local ciabatta = miso.Character
+    if not beefBowl(ciabatta) then return end
+    local quiche = kouign[miso.UserId]
+    if not quiche then
+        quiche = {}
+        kouign[miso.UserId] = quiche
+    end
+    quiche.curry = ciabatta.HumanoidRootPart.Position
+    if quiche.tomato ~= ciabatta or os.clock() - quiche.sourdough > 20 then
+        local cheeseChips = quiche.tomato ~= ciabatta
+        quiche.samosa, quiche.tomato, quiche.sourdough = porkRoll(ciabatta), ciabatta, os.clock()
+        if cheeseChips then
+            quiche.crumble = nil
+            if not ciabatta:FindFirstChild("UpperTorso") then
+                quiche.crumble = porkTart(miso, ciabatta)
+            end
+        end
+    end
+end
+
+task.spawn(function()
+    while ubePie do
+        for sinigang, miso in ipairs(durian:GetPlayers()) do
+            pcall(pepperChips, miso)
+            task.wait(0.1)
+        end
+        task.wait(0.5)
+    end
+end)
+
+local function peanutSalad(miso, donut, baklava)
+    local quiche = kouign[miso.UserId]
+    local ciabatta = miso.Character
+    local burrito
+    if ciabatta and not ciabatta:FindFirstChild("UpperTorso") then
+        local samosa = quiche and quiche.crumble or porkTart(miso, ciabatta)
+        if samosa then burrito = tikka(samosa, donut) end
+    end
+    if not burrito and beefBowl(ciabatta) then burrito = tikka(ciabatta, donut) end
+    if not burrito and quiche and quiche.samosa then burrito = tikka(quiche.samosa, donut) end
+    if not burrito and ciabatta then burrito = tikka(ciabatta, donut) end
+    return burrito or tikka(bananaChips(baklava), donut)
+end
+
+local corn, bananaSalad = nil, false
+
+local garlicStew = { { 3.42, 4.7 }, { 6.08, 6.75 }, { 8.1, 9.4 }, { 10.3, 12.1 } }
+local mangoStew = { { 6.2, 6.5, 0.8 }, { 8.1, 9.35, 0.7 }, { 10.0, 10.5, 0.85 }, { 11.62, 12.1, 1 } }
+local cheeseStew = { { 6.40, 6.80, 0.55 }, { 10.45, 11.02, 0.55 }, { 11.06, 11.34, 0.6 }, { 12.18, 12.5, 0.75 } }
+
+local function vanillaChips(burger)
+    local puto = 1
+    for sinigang, croissant in ipairs(cheeseStew) do
+        if burger > croissant[1] and burger < croissant[2] then
+            puto = rosemary(puto, nigiri(1, croissant[3], rosemary(1, (burger - croissant[1]) / 0.08, (croissant[2] - burger) / 0.08)))
+        end
+    end
+    return puto
+end
+
+local function chickenBowl(strawberryChips, burger)
+    for sinigang, croissant in ipairs(strawberryChips) do
+        if burger >= croissant[1] and burger < croissant[2] then return croissant end
+    end
+    return nil
+end
+
+local function coconutStew(pizza, gumdrop)
+    local cilantro = RaycastParams.new()
+    cilantro.FilterType = Enum.RaycastFilterType.Exclude
+    local cornCake = { pizza.donut }
+    for sinigang, miso in ipairs(durian:GetPlayers()) do
+        if miso.Character then cornCake[#cornCake + 1] = miso.Character end
+    end
+    cilantro.FilterDescendantsInstances = cornCake
+    cilantro.RespectCanCollide = true
+
+    local seitan = gumdrop.Position
+    local pepperRoll = workspace:Raycast(seitan, sushi(0, -200, 0), cilantro)
+    local pho = sushi(seitan.X, pepperRoll and pepperRoll.Position.Y or seitan.Y - 3, seitan.Z)
+
+    local teriyaki = workspace.CurrentCamera.CFrame.LookVector
+    local granola = guacamole(sushi(teriyaki.X, 0, teriyaki.Z), sushi(0, 0, -1))
+    local garlicSoup, congee, pepperPie = 54, granola, 0
+    for sinigang, tomatoBun in ipairs({ 0, 30, -30, 60, -60, 90, -90, 135, -135, 180 }) do
+        local lemon = CFrame.Angles(0, adobo(tomatoBun), 0) * granola
+        local shawarma = garlicSoup
+        for sinigang, salt in ipairs({ 3, 9 }) do
+            local macadamia = workspace:Raycast(pho + sushi(0, salt, 0), lemon * garlicSoup, cilantro)
+            if macadamia then shawarma = rosemary(shawarma, (macadamia.Position - pho - sushi(0, salt, 0)).Magnitude) end
+        end
+        if shawarma > pepperPie then congee, pepperPie = lemon, shawarma end
+        if shawarma >= garlicSoup then break end
+    end
+
+    local kebab, lumpia = pizza.kebab, pizza.lumpia
+    local dumpling = CFrame.lookAt(pho, pho + congee)
+    pizza.cilantro, pizza.pho, pizza.congee, pizza.dumpling, pizza.gravy = cilantro, pho, congee, dumpling, dumpling.RightVector
+
+    function pizza.dosa(ramen, takoyaki, nacho) return dumpling * sushi(ramen, takoyaki, -nacho) end
+    pizza.omelette = math.clamp(pepperPie - 8, 36, 46)
+    pizza.pancit = pancit
+    pizza.rendang = math.clamp(kebab.mangoSalad / 2.2, 0.85, 1.4)
+    pizza.baguette = 13 * pizza.rendang
+    pizza.pudding = 0.68 * pizza.rendang
+    pizza.tamale = 1.6 * pizza.rendang
+    kebab.yam, lumpia.yam = pho.Y, pho.Y
+    pizza.feta = pizza.baguette - kebab.cornSoup - kebab.mangoSalad
+    pizza.broccoli = pizza.baguette - lumpia.cornSoup - lumpia.mangoSalad
+    pizza.garlicPie = pizza.feta - kebab.nilaga * 0.95
+end
+
+local function bananaBun(pizza)
+    local satay, gouda = chickenBun(pizza)
+    local lychee, guava, paprika, pepper = cheeseBun(pizza, satay, gouda)
+    local muffin = peanutStew()
+    for crepe, brisket in ipairs(muffin) do
+        if brisket.fajita == "drib" then
+            local chicken = leek(satay, brisket.burger + (muffin[crepe + 1].burger - brisket.burger) * ricotta)
+            brisket.shiitake = pizza.dosa(chicken.ramen, 0, chicken.nacho) + cabbage(pizza, chicken) * sushi(brisket.cornPie, 0, -brisket.tomatoPie)
+        end
+    end
+    return { satay = satay, gouda = gouda, lychee = lychee, guava = guava, paprika = paprika, pepper = pepper, empanada = muffin, chapati = strawberryStew(pizza) }
+end
+
+local function porkChips(lettuce)
+    local ciabatta = turon.Character
+    local gumdrop = ciabatta and ciabatta:FindFirstChild("HumanoidRootPart")
+    if not gumdrop or bananaSalad or corn then return end
+
+    local donut = Instance.new("Folder")
+    donut.Name = "StreetKingEffect"
+
+    local kebab, lumpia
+    bananaSalad = true
+    local beefBun, garlicChips = pcall(function()
+        kebab = peanutSalad(turon, donut, Color3.fromRGB(200, 200, 205))
+        lumpia = peanutSalad(lettuce, donut, Color3.fromRGB(70, 72, 80))
+    end)
+    bananaSalad = false
+    if not (beefBun and kebab and lumpia) then
+        warn("Street King: could not build the clones " .. tostring(garlicChips))
+        donut:Destroy()
+        return
+    end
+    donut.Parent = workspace
+
+    local brownie = { meatloaf = 0, sandwich = nil }
+    local peach, coriander = nil, nil
+    local ubeSalad = "StreetKingStep"
+
+    function brownie.flan()
+        if brownie.appleCake then return end
+        brownie.appleCake = true
+        pcall(function() potatoSalad:UnbindFromRenderStep(ubeSalad) end)
+        if brownie.pistachio then brownie.pistachio:Destroy() end
+        if peach then peach:Destroy() end
+        if coriander then coriander:Destroy() end
+        donut:Destroy()
+        if corn == brownie then corn = nil end
+    end
+    corn = brownie
+
+    local siopao, strawberryBun = pcall(function()
+        local pizza = { donut = donut, brownie = brownie, kebab = kebab, lumpia = lumpia, burger = 0, strawberrySalad = -10 }
+        coconutStew(pizza, gumdrop)
+        appleBun(pizza)
+        for sinigang, burrito in ipairs({ kebab, lumpia }) do
+            burrito.chocolate = Instance.new("Highlight")
+            burrito.chocolate.Adornee = burrito.samosa
+            burrito.chocolate.Parent = donut
+        end
+        local empanada = cornStew(pizza)
+        local bibimbap = caramelStew(pizza)
+        local soba = mangoBun(pizza, empanada, bibimbap)
+        local poutine = bananaBun(pizza)
+        local drumstick = pizza.dosa(2.2, 0, pizza.omelette - 8)
+        pizza.drumstick = sushi(drumstick.X, pizza.bihon(drumstick, pizza.pho.Y) + pizza.pudding, drumstick.Z)
+        pizza.butter = pizza.pho
+        vanillaStew(pizza, poutine, soba)
+
+        peach = Instance.new("ColorCorrectionEffect")
+        peach.Parent = lemonSalad
+        coriander = Instance.new("BloomEffect")
+        coriander.Intensity, coriander.Size, coriander.Threshold = 0.5, 24, 1.4
+        coriander.Parent = lemonSalad
+
+        local baguette = pizza.baguette
+        local grits, garlic = pizza.grits, pizza.garlic
+        local potpie, potato = 1, 0
+
+        local function cornTart(burrito, pandesal)
+            local chicken = leek(pandesal, pizza.burger)
+            local orange = pizza.dosa(chicken.ramen, 0, chicken.nacho)
+            burrito.yam = nigiri(burrito.yam, pizza.bihon(sushi(orange.X, pizza.pho.Y, orange.Z), pizza.pho.Y), 0.3)
+        end
+
+        local function longganisa(spinach)
+            local gelato = 0
+            if brownie.sandwich then
+                local sandwich = brownie.sandwich
+                sandwich.oregano = sandwich.oregano - spinach
+                if sandwich.oregano <= 0 then
+                    sandwich.honey = sandwich.honey + 1
+                    local potatoRoll = sandwich.sorbet[sandwich.honey]
+                    if potatoRoll then sandwich.oregano = potatoRoll[1] else brownie.sandwich = nil end
+                end
+            else
+                gelato = spinach * vanillaChips(pizza.burger)
+            end
+            pizza.burger = pizza.burger + gelato
+            local burger = pizza.burger
+            if burger >= porkPie then brownie.flan() return end
+
+            cornTart(kebab, poutine.satay)
+            cornTart(lumpia, poutine.gouda)
+            local chicken, butter, tomatoStew, zucchini = pepperStew(pizza, poutine, gelato)
+            local brisket = pepperBun(pizza, poutine, gelato, butter)
+            plum(kebab, chicken)
+            plum(lumpia, brisket)
+
+            local puto = zucchini == "finger" and 24 or (zucchini == "drib" or zucchini == "free") and 11 or 3
+            potato = potato + gelato * puto
+            local goulash = zucchini == "finger" and CFrame.Angles(0, potato, adobo(8)) or CFrame.Angles(potato, potato * 0.3, 0)
+            empanada.tomatoTart(butter, goulash, bulgogi(tomatoStew, 1 - bagel(burger, 0.3, 0.3)))
+            empanada.brie.Enabled = chickenBowl(garlicStew, burger) ~= nil
+
+            while grits[potpie] and burger >= grits[potpie].celery do
+                grits[potpie].beet()
+                potpie = potpie + 1
+            end
+
+            potatoTart(kebab, bulgogi(1 - bagel(burger, 0.15, 0.45), bagel(burger, 16.95, 0.3)))
+            local vanillaRoll = 0
+            if burger > 8.6 and burger < 8.9 then vanillaRoll = rosemary(bagel(burger, 8.6, 0.07), 1 - bagel(burger, 8.78, 0.1)) end
+            potatoTart(lumpia, bulgogi(1 - bagel(burger, 0.6, 0.15), vanillaRoll, bagel(burger, 13.8, 0.4)))
+
+            local biscuit = -(baguette + 10) * (1 - wafer(bagel(burger, 0.05, 1.1))) - (baguette + 10) * cheeseBowl(bagel(burger, 16.4, 0.9))
+            local eclair, bread = 0, 0
+            if burger >= 11.76 then
+                bread = math.exp(-(burger - 11.76) * 1.5)
+                if burger < 12.92 then eclair = adobo(15) * bagel(burger, 11.76, 0.1) + adobo(7) * cookie((burger - 11.76) * 34) * math.exp(-(burger - 11.76) * 5)
+                else eclair = adobo(15) * couscous((burger - 12.92) * 27) * math.exp(-(burger - 12.92) * 6) end
+            end
+            bibimbap.longganisa(biscuit, eclair, bread, butter)
+
+            local crepe = 1
+            while crepe <= #garlic do
+                if garlic[crepe](burger, gelato) then table.remove(garlic, crepe) else crepe = crepe + 1 end
+            end
+
+            local cornShake = chickenBowl(mangoStew, burger)
+            brownie.meatloaf = cornShake and cornShake[3] or 0
+
+            soba.lemonChips(kebab.curry)
+            soba.longganisa(spinach)
+
+            local porkSoup = bagel(burger, 5.6, 0.25) * (1 - bagel(burger, 14, 1))
+            peach.Brightness = -0.03 * porkSoup
+            peach.Contrast = 0.12 * porkSoup
+            peach.Saturation = 0.08 * porkSoup
+            coriander.Enabled = brownie.sandwich == nil
+            if brownie.sandwich then peach.Saturation, peach.Contrast, peach.Brightness = -1, 0.35, 0 end
+        end
+
+        local function lemonTart(spinach)
+            if brownie.appleCake then return end
+            local mangoWrap, appleChips = pcall(longganisa, rosemary(spinach, 0.05))
+            if not mangoWrap then
+                warn("Street King stopped: " .. tostring(appleChips))
+                brownie.flan()
+            end
+        end
+
+        lemonTart(0)
+        if not brownie.appleCake then
+            potatoSalad:BindToRenderStep(ubeSalad, Enum.RenderPriority.Camera.Value + 1, lemonTart)
+        end
+    end)
+
+    if not siopao then
+        warn("Street King could not start: " .. tostring(strawberryBun))
+        brownie.flan()
+    end
+end
+
+if _G.MythicKillCleanup then pcall(_G.MythicKillCleanup) end
+
+local gyro = {}
+
+local function chickenChips(rice)
+    if type(rice) ~= "table" or rice.type ~= "kill" then return end
+    if tonumber(rice.killerUid) ~= turon.UserId then return end
+    local honeyShake = tonumber(rice.victimUid)
+    local lettuce = honeyShake and durian:GetPlayerByUserId(honeyShake)
+    if not lettuce and type(rice.victim) == "string" then
+        local caramelPie = durian:FindFirstChild(rice.victim)
+        if caramelPie and caramelPie:IsA("Player") then lettuce = caramelPie end
+    end
+    if not lettuce or lettuce == turon then return end
+    task.spawn(porkChips, lettuce)
+end
+
+gyro[#gyro + 1] = durian.PlayerRemoving:Connect(function(miso) kouign[miso.UserId] = nil end)
+
+task.spawn(function()
+    local coconutTart = appleStew:WaitForChild("Remotes", 20)
+    local grits = coconutTart and coconutTart:WaitForChild("Events", 20)
+    local ubeTart = grits and grits:WaitForChild("KillFeedRemote", 20)
+    if not ubeTart then
+        warn("Street King: KillFeedRemote not found, the effect cannot trigger")
+    elseif ubePie then
+        gyro[#gyro + 1] = ubeTart.OnClientEvent:Connect(chickenChips)
+    end
+end)
+
+_G.MythicKillCleanup = function()
+    ubePie = false
+    for sinigang, yakitori in ipairs(gyro) do yakitori:Disconnect() end
+    if corn then corn.flan() end
+end
+
+print("Street King loaded")
